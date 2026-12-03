@@ -204,16 +204,85 @@ import SEOManager from './seo-manager.js';
                             overview: lang === 'en' ? (found.description_en || found.overview_en || found.description || found.overview || '') : (found.description || found.overview || ''),
                             imageUrl: found.imageUrl || found.image_url || (found.itinerary && found.itinerary[0]?.imageUrl) || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=1920',
                             headerImageUrl: found.headerImageUrl || found.header_image_url || found.imageUrl || found.image_url || (found.itinerary && found.itinerary[0]?.imageUrl) || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=1920',
+                            coverFocusX: Math.max(0, Math.min(100, Number.isFinite(Number(found.cover_focus_x ?? found.coverFocusX)) ? Number(found.cover_focus_x ?? found.coverFocusX) : 50)),
+                            coverFocusY: Math.max(0, Math.min(100, Number.isFinite(Number(found.cover_focus_y ?? found.coverFocusY)) ? Number(found.cover_focus_y ?? found.coverFocusY) : 50)),
                             bestSeason: found.guideBestSeason || found.guide_best_season || '',
                             currency: found.currency || '',
                             visa: found.visa || '',
                             mapUrl: found.mapUrl || found.map_url || '',
+                            galleryItems: (() => {
+                                const itemsMap = new Map();
+                                const clampFocus = (val) => {
+                                    const num = Number(val);
+                                    return Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 50;
+                                };
+                                const addItem = (url, name = '', focusX = 50, focusY = 50) => {
+                                    if (!url || typeof url !== 'string') return;
+                                    const cleanUrl = url.trim();
+                                    if (!cleanUrl || itemsMap.has(cleanUrl)) return;
+                                    itemsMap.set(cleanUrl, { url: cleanUrl, name, focusX, focusY });
+                                };
+                                const addLocationPhotos = (locMatch, fallbackName = '') => {
+                                    if (!locMatch) return;
+                                    const locName = locMatch.name || locMatch.title || fallbackName;
+                                    const fx = clampFocus(locMatch.cover_focus_x ?? locMatch.coverFocusX);
+                                    const fy = clampFocus(locMatch.cover_focus_y ?? locMatch.coverFocusY);
+                                    const singleImg = locMatch.imageUrl || locMatch.image_url;
+                                    if (singleImg) addItem(singleImg, locName, fx, fy);
+
+                                    const multiImgs = locMatch.imageUrls || locMatch.image_urls;
+                                    if (Array.isArray(multiImgs)) {
+                                        multiImgs.forEach(u => addItem(typeof u === 'object' ? (u.url || u) : u, locName, 50, 50));
+                                    }
+
+                                    const galleryImgs = locMatch.gallery || locMatch.galleryUrls || locMatch.gallery_urls;
+                                    if (Array.isArray(galleryImgs)) {
+                                        galleryImgs.forEach(g => addItem(typeof g === 'object' ? (g.url || g) : g, locName, 50, 50));
+                                    } else if (typeof galleryImgs === 'string') {
+                                        galleryImgs.split('\n').forEach(u => addItem(u, locName, 50, 50));
+                                    }
+                                };
+
+                                if (Array.isArray(found.itinerary)) {
+                                    found.itinerary.forEach(day => {
+                                        const dayName = day.customLocationName || day.dayTitle || '';
+                                        if (day.imageUrl) addItem(day.imageUrl, dayName, 50, 50);
+
+                                        const dayLocs = Array.isArray(day.locations) ? [...day.locations] : [];
+                                        const fallbackLocId = day.locationId || day.location_id;
+                                        if (dayLocs.length === 0) {
+                                            if (fallbackLocId && fallbackLocId !== 'custom') {
+                                                dayLocs.push({ id: fallbackLocId });
+                                            } else if (day.customLocationName) {
+                                                const n = day.customLocationName.trim().toLowerCase();
+                                                const match = (locations || []).find(l => {
+                                                    const ln = (l.name || l.title || '').trim().toLowerCase();
+                                                    return ln && (ln === n || ln.includes(n) || n.includes(ln));
+                                                });
+                                                if (match && match.id) dayLocs.push({ id: match.id });
+                                            }
+                                        }
+
+                                        dayLocs.forEach(dl => {
+                                            if (dl?.id && dl.id !== 'custom') {
+                                                const locMatch = (locations || []).find(l => l.id === dl.id);
+                                                addLocationPhotos(locMatch, dayName);
+                                            }
+                                        });
+                                    });
+                                }
+
+                                visitedLocations.forEach(loc => addLocationPhotos(loc));
+
+                                if (itemsMap.size === 0 && found.galleryUrls) {
+                                    const arr = Array.isArray(found.galleryUrls) ? found.galleryUrls : found.galleryUrls.split('\n');
+                                    arr.forEach(u => addItem(u));
+                                }
+
+                                return Array.from(itemsMap.values());
+                            })(),
                             galleryUrls: (() => {
                                 let urls = [];
-                                if (found.galleryUrls) {
-                                    const arr = Array.isArray(found.galleryUrls) ? found.galleryUrls : found.galleryUrls.split('\n');
-                                    urls.push(...arr.map(s => typeof s === 'string' ? s.trim() : s).filter(Boolean));
-                                }
                                 if (found.itinerary) {
                                     found.itinerary.forEach(day => {
                                         if (day.imageUrl) urls.push(day.imageUrl);
@@ -231,6 +300,10 @@ import SEOManager from './seo-manager.js';
                                         else if (typeof arr === 'string') urls.push(...arr.split('\n').map(s => s.trim()).filter(Boolean));
                                     }
                                 });
+                                if (urls.length === 0 && found.galleryUrls) {
+                                    const arr = Array.isArray(found.galleryUrls) ? found.galleryUrls : found.galleryUrls.split('\n');
+                                    urls.push(...arr.map(s => typeof s === 'string' ? s.trim() : s).filter(Boolean));
+                                }
                                 return Array.from(new Set(urls.filter(Boolean)));
                             })(),
                             regionMaps: regionMaps,
@@ -326,7 +399,7 @@ import SEOManager from './seo-manager.js';
                                 let displayTitle = day.dayTitle;
                                 if (!displayTitle) {
                                     if (dayLocs && dayLocs.length > 0) {
-                                        displayTitle = dayLocs.map(l => l.name || (locations.find(loc => loc.id === l.id)?.name) || '').filter(Boolean).join(', ');
+                                        displayTitle = Array.from(new Set(dayLocs.map(l => (l.id && l.id !== 'custom' ? locations.find(loc => loc.id === l.id)?.name : null) || l.name || '').filter(Boolean))).join(', ');
                                     }
                                     if (!displayTitle) {
                                         displayTitle = day.customLocationName || window.i18n?.t('itinerary.visitDefault', 'trip') || 'Visita';
@@ -377,6 +450,8 @@ import SEOManager from './seo-manager.js';
                         overview: lang === 'en' && found.overview_en ? found.overview_en : (found.overview || ''),
                         imageUrl: found.imageUrl || '',
                         headerImageUrl: found.headerImageUrl || found.header_image_url || found.imageUrl || '',
+                        coverFocusX: Math.max(0, Math.min(100, Number.isFinite(Number(found.cover_focus_x ?? found.coverFocusX)) ? Number(found.cover_focus_x ?? found.coverFocusX) : 50)),
+                        coverFocusY: Math.max(0, Math.min(100, Number.isFinite(Number(found.cover_focus_y ?? found.coverFocusY)) ? Number(found.cover_focus_y ?? found.coverFocusY) : 50)),
                         bestSeason: found.bestSeason || '',
                         currency: found.currency || '',
                         visa: found.visa || '',
@@ -462,7 +537,9 @@ import SEOManager from './seo-manager.js';
         document.getElementById('hero-duration').textContent = `${trip.durationDays || '10'} ${diasStr} | ${trip.durationNights || '9'} ${nochesStr}`;
         document.getElementById('hero-title').textContent = trip.name;
         document.getElementById('hero-subtitle').textContent = trip.subtitle || '';
-        document.getElementById('hero-bg').style.backgroundImage = `url('${trip.headerImageUrl || trip.imageUrl || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=1920'}')`;
+        const heroBgEl = document.getElementById('hero-bg');
+        heroBgEl.style.backgroundImage = `url('${trip.headerImageUrl || trip.imageUrl || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=1920'}')`;
+        heroBgEl.style.backgroundPosition = `${trip.coverFocusX ?? 50}% ${trip.coverFocusY ?? 50}%`;
         
         document.getElementById('overview-title').textContent = window.i18n?.t('overview.title', 'trip') || `La Magia de tu Destino`;
         
@@ -489,18 +566,24 @@ import SEOManager from './seo-manager.js';
                         dayDiv.id = `day-item-${index}`;
                         dayDiv.className = 'itinerary-day-item scroll-mt-28 relative group border-b border-outline-variant/10 pb-3 last:border-b-0';
                         
-                        // Helper to get matching icon based on text keywords
+                        // Helper to get matching icon based on explicit type first, then text keywords
                         const getIcon = (text, type = '') => {
                             const txt = (text || '').toLowerCase();
-                            const t = (type || '').toLowerCase();
-                            
-                            if (t === 'flight' || txt.includes('vuelo') || txt.includes('llegada') || txt.includes('avión') || txt.includes('partida')) return 'flight';
-                            if (t === 'hotel' || t === 'accommodation' || txt.includes('hotel') || txt.includes('alojamiento') || txt.includes('dormir') || txt.includes('regreso al hotel')) return 'bed';
-                            if (t === 'food' || t === 'restaurant' || t === 'meal' || t === 'meals' || txt.includes('almuerzo') || txt.includes('cena') || txt.includes('desayuno') || txt.includes('restaurante') || txt.includes('comida') || txt.includes('régimen') || txt.includes('típico en')) return 'restaurant';
+                            const t = (type || '').toLowerCase().trim();
+
+                            if (t === 'accommodation' || t === 'hotel' || t === 'alojamiento') return 'hotel';
+                            if (t === 'breakfast' || t === 'lunch' || t === 'food' || t === 'restaurant' || t === 'meal' || t === 'meals') return 'restaurant';
+                            if (t === 'arrival' || t === 'departure' || t === 'flight') return 'flight';
+                            if (t === 'transfer') return 'directions_bus';
+                            if (t === 'optional') return 'auto_awesome';
+
+                            if (txt.includes('vuelo') || txt.includes('llegada') || txt.includes('avión') || txt.includes('partida')) return 'flight';
+                            if (txt.includes('hotel') || txt.includes('alojamiento') || txt.includes('dormir') || txt.includes('regreso al hotel')) return 'bed';
+                            if (txt.includes('almuerzo') || txt.includes('cena') || txt.includes('desayuno') || txt.includes('restaurante') || txt.includes('comida') || txt.includes('régimen') || txt.includes('típico en')) return 'restaurant';
                             if (txt.includes('tren') || txt.includes('bus') || txt.includes('autobús') || txt.includes('traslado') || txt.includes('vehículo') || txt.includes('carretera')) return 'directions_bus';
                             if (t === 'navigation' || t === 'boat' || txt.includes('barco') || txt.includes('crucero') || txt.includes('navegación') || txt.includes('dahabiya') || txt.includes('nilo') || txt.includes('bósforo')) return 'sailing';
                             if (t === 'cultural' || t === 'sightseeing' || t === 'visit' || t === 'activity' || txt.includes('visita') || txt.includes('recorrer') || txt.includes('excursión') || txt.includes('bazar') || txt.includes('palacio') || txt.includes('mezquita') || txt.includes('basílica') || txt.includes('museo') || txt.includes('pirámide') || txt.includes('esfinge') || txt.includes('valle') || txt.includes('templo') || txt.includes('hipódromo') || txt.includes('teatro')) return 'explore';
-                            
+
                             return 'explore';
                         };
 
@@ -679,32 +762,38 @@ import SEOManager from './seo-manager.js';
         // Render Gallery
         const galleryGrid = document.getElementById('gallery-grid');
         galleryGrid.innerHTML = '';
-        if (trip.galleryUrls) {
-            const urls = Array.isArray(trip.galleryUrls) ? trip.galleryUrls : trip.galleryUrls.split('\n').map(u => u.trim()).filter(Boolean);
-            if (urls.length > 0) {
-                urls.forEach((url, index) => {
-                    const div = document.createElement('div');
-                    div.className = `flex-shrink-0 snap-center w-[85vw] md:w-[600px] h-full rounded-2xl overflow-hidden group relative`;
-                    div.innerHTML = `
-                        <div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" style="background-image: url('${url}')"></div>
-                    `;
-                    galleryGrid.appendChild(div);
-                });
+        const galleryItems = Array.isArray(trip.galleryItems) && trip.galleryItems.length > 0
+            ? trip.galleryItems
+            : (trip.galleryUrls
+                ? (Array.isArray(trip.galleryUrls) ? trip.galleryUrls : trip.galleryUrls.split('\n').map(u => u.trim()).filter(Boolean))
+                    .map(url => ({ url, name: '', focusX: 50, focusY: 50 }))
+                : []);
+        if (galleryItems.length > 0) {
+            galleryItems.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = `flex-shrink-0 snap-center w-[85vw] md:w-[600px] h-full rounded-2xl overflow-hidden group relative`;
+                div.innerHTML = `
+                    <div class="w-full h-full bg-cover transition-transform duration-700 group-hover:scale-110" style="background-image: url('${item.url}'); background-position: ${item.focusX ?? 50}% ${item.focusY ?? 50}%;"></div>
+                    ${item.name ? `
+                    <div class="absolute bottom-4 left-4 bg-primary/80 backdrop-blur-md text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-md border border-white/15">
+                        ${item.name}
+                    </div>
+                    ` : ''}
+                `;
+                galleryGrid.appendChild(div);
+            });
 
-                // Add carousel controls
-                const btnPrev = document.getElementById('gallery-prev');
-                const btnNext = document.getElementById('gallery-next');
-                if (btnPrev && btnNext) {
-                    btnPrev.addEventListener('click', () => {
-                        // Scroll exactly one card width plus gap (approx 616px)
-                        galleryGrid.scrollBy({ left: -616, behavior: 'smooth' });
-                    });
-                    btnNext.addEventListener('click', () => {
-                        galleryGrid.scrollBy({ left: 616, behavior: 'smooth' });
-                    });
-                }
-            } else {
-                document.getElementById('gallery-section').style.display = 'none';
+            // Add carousel controls
+            const btnPrev = document.getElementById('gallery-prev');
+            const btnNext = document.getElementById('gallery-next');
+            if (btnPrev && btnNext) {
+                btnPrev.addEventListener('click', () => {
+                    // Scroll exactly one card width plus gap (approx 616px)
+                    galleryGrid.scrollBy({ left: -616, behavior: 'smooth' });
+                });
+                btnNext.addEventListener('click', () => {
+                    galleryGrid.scrollBy({ left: 616, behavior: 'smooth' });
+                });
             }
         } else {
             document.getElementById('gallery-section').style.display = 'none';
@@ -862,7 +951,7 @@ import SEOManager from './seo-manager.js';
         };
 
         // Render Departures & Modalities
-        const renderDepartures = async (tripId, tripTitle, tripImg, pricingOptions = []) => {
+        const renderDepartures = async (tripId, tripTitle, tripImg, pricingOptions = [], tripFocus = { x: 50, y: 50 }) => {
             const grid = document.getElementById('departures-grid');
             const section = document.getElementById('departures-section');
             if (!grid || !section) return;
@@ -876,6 +965,21 @@ import SEOManager from './seo-manager.js';
                 console.error("Error loading departures:", err);
             }
 
+            const parseLocalDate = (dateStr) => {
+                if (!dateStr) return null;
+                const datePart = String(dateStr).split('T')[0];
+                const parts = datePart.split('-').map(Number);
+                return parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(dateStr);
+            };
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const isPastDeparture = (dep) => {
+                if (dep.status === 'completed') return true;
+                const refDateStr = dep.endDate || dep.end_date || dep.departureDate || dep.departure_date;
+                const refDate = parseLocalDate(refDateStr);
+                return !!(refDate && !isNaN(refDate.getTime()) && refDate < todayStart);
+            };
+
             // Deduplicate by ID
             const seenIds = new Set();
             const tripDeps = departures.filter(dep => {
@@ -886,6 +990,7 @@ import SEOManager from './seo-manager.js';
                     !dep.isDraft && 
                     !dep.is_draft &&
                     dep.status !== 'closed' &&
+                    !isPastDeparture(dep) &&
                     dep.status !== 'cancelled';
             });
 
@@ -948,10 +1053,12 @@ import SEOManager from './seo-manager.js';
                     }
 
                     const depImg = dep.imageUrl || dep.image_url || defaultImg;
+                    const useTripPos = !(dep.imageUrl || dep.image_url);
+                    const depBgPos = useTripPos ? `${tripFocus.x}% ${tripFocus.y}%` : 'center';
                     const depDateFormatted = formatDate(dep.departureDate || dep.departure_date);
 
                     card.innerHTML = `
-                        <div class="h-44 w-full bg-cover bg-center relative" style="background-image: url('${depImg}');">
+                        <div class="h-44 w-full bg-cover bg-center relative" style="background-image: url('${depImg}'); background-position: ${depBgPos};">
                             <div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent"></div>
                             <div class="absolute top-3 left-3 bg-secondary text-white font-bold text-[10px] px-2.5 py-1 rounded-full shadow uppercase tracking-wider flex items-center gap-1">
                                 <span class="material-symbols-outlined text-[13px]">person_pin_circle</span>
@@ -1040,9 +1147,47 @@ import SEOManager from './seo-manager.js';
                 </div>
             `;
             grid.appendChild(customTripCard);
+
+            // Banner de crónica si existen salidas realizadas con post de blog vinculado
+            const existingBanner = document.getElementById('completed-chronicle-banner');
+            if (existingBanner) existingBanner.remove();
+
+            const completedWithBlog = departures
+                .filter(dep =>
+                    (dep.travelId === tripId || dep.travel_id === tripId) &&
+                    !dep.isDraft &&
+                    !dep.is_draft &&
+                    isPastDeparture(dep) &&
+                    (dep.blog_post_id || dep.blogPostId)
+                )
+                .sort((a, b) => new Date(b.departureDate || b.departure_date || 0) - new Date(a.departureDate || a.departure_date || 0));
+
+            if (completedWithBlog.length > 0) {
+                const latestCompleted = completedWithBlog[0];
+                const postId = latestCompleted.blog_post_id || latestCompleted.blogPostId;
+                const banner = document.createElement('div');
+                banner.id = 'completed-chronicle-banner';
+                banner.className = 'mt-8 p-6 md:p-8 rounded-3xl bg-primary/5 border border-secondary/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-6';
+                banner.innerHTML = `
+                    <div class="space-y-1.5">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
+                            <span class="material-symbols-outlined text-base">auto_stories</span>
+                            <span data-i18n="departures.completedBanner.badge">${window.i18n?.t('departures.completedBanner.badge', 'trip') || 'Experiencia Realizada'}</span>
+                        </span>
+                        <p class="text-sm md:text-base text-on-surface font-medium max-w-2xl" data-i18n="departures.completedBanner.text">
+                            ${window.i18n?.t('departures.completedBanner.text', 'trip') || '¿Quieres saber cómo vivimos este viaje? Lee el resumen de nuestra última salida y los comentarios de los pasajeros.'}
+                        </p>
+                    </div>
+                    <a href="articulo.html?id=${encodeURIComponent(postId)}" class="shrink-0 bg-secondary text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-primary transition-all shadow-sm inline-flex items-center gap-2">
+                        <span data-i18n="departures.completedBanner.btn">${window.i18n?.t('departures.completedBanner.btn', 'trip') || 'Ver Crónica y Comentarios'}</span>
+                        <span class="material-symbols-outlined text-base">arrow_forward</span>
+                    </a>
+                `;
+                grid.insertAdjacentElement('afterend', banner);
+            }
         };
         renderPricingOptions(trip);
-        renderDepartures(trip.id, trip.title || trip.name, trip.headerImageUrl || trip.header_image_url || trip.imageUrl, trip.pricingOptions || []);
+        renderDepartures(trip.id, trip.title || trip.name, trip.headerImageUrl || trip.header_image_url || trip.imageUrl, trip.pricingOptions || [], { x: trip.coverFocusX ?? 50, y: trip.coverFocusY ?? 50 });
 
         // Setup ScrollSpy for Left Index
         const setupScrollSpy = () => {

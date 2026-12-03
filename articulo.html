@@ -78,12 +78,15 @@
                     class="text-4xl md:text-5xl font-display-lg font-extrabold tracking-tight text-primary leading-tight font-display-lg">
                 </h1>
                 <p id="article-excerpt" class="text-xl text-on-surface-variant leading-relaxed"></p>
-                <div class="flex items-center gap-4 py-4 border-y border-outline-variant/30">
-                    <img id="article-author-avatar" src="" alt="Author" class="w-12 h-12 rounded-full object-cover">
-                    <div>
-                        <p id="article-author" class="font-bold text-primary"></p>
-                        <p id="article-author-role" class="text-xs text-on-surface-variant/80"></p>
+                <div class="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-outline-variant/30">
+                    <div class="flex items-center gap-4">
+                        <img id="article-author-avatar" src="" alt="Author" class="w-12 h-12 rounded-full object-cover">
+                        <div>
+                            <p id="article-author" class="font-bold text-primary"></p>
+                            <p id="article-author-role" class="text-xs text-on-surface-variant/80"></p>
+                        </div>
                     </div>
+                    <div id="article-trip-meta" class="hidden flex-wrap items-center gap-3"></div>
                 </div>
             </header>
 
@@ -96,6 +99,20 @@
             <article id="article-content"
                 class="prose max-w-none text-on-surface-variant leading-relaxed text-[1.1rem] space-y-6">
             </article>
+
+            <!-- Comentarios de los Pasajeros -->
+            <section id="passenger-comments-section" class="mt-16 pt-12 border-t border-outline-variant/30 hidden">
+                <div class="mb-8 space-y-2">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
+                        <span class="material-symbols-outlined text-base">forum</span>
+                        <span data-i18n="viajeRealizadoTag">Viaje Realizado</span>
+                    </span>
+                    <h2 class="text-2xl md:text-3xl font-bold font-display-lg text-primary" data-i18n="comentariosPasajeros">Comentarios de los Pasajeros</h2>
+                    <p class="text-sm md:text-base text-on-surface-variant" data-i18n="comentariosSubtitulo">Experiencias reales de quienes vivieron este viaje junto a Sueño Travel.</p>
+                </div>
+                <div id="passenger-comments-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                </div>
+            </section>
 
             <!-- Artículos relacionados / Bitácora -->
             <section id="related-articles-section" class="mt-16 pt-12 border-t border-outline-variant/30 hidden">

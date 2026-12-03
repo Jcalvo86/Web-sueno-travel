@@ -19,5 +19,9 @@
   "errorNoId": "No se especificó un identificador de artículo.",
   "errorNotFound": "El artículo solicitado no existe o no se encuentra disponible.",
   "errorLoad": "Ocurrió un error al cargar el artículo.",
-  "volverBtn": "Volver a Conócenos"
+  "volverBtn": "Volver a Conócenos",
+  "comentariosPasajeros": "Comentarios de los Pasajeros",
+  "comentariosSubtitulo": "Experiencias reales de quienes vivieron este viaje junto a Sueño Travel.",
+  "verItinerarioRelacionado": "Ver itinerario de este viaje",
+  "viajeRealizadoTag": "Viaje Realizado"
 }

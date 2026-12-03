@@ -60,6 +60,11 @@
       "desc": "Choose a fixed circuit date, travel to the destination with our flight support and take the tour with an international group guided in Spanish.",
       "btn": "Check Open Group Dates"
     },
+    "completedBanner": {
+      "badge": "Completed Experience",
+      "text": "Want to know how we experienced this trip? Read the summary of our latest departure and traveler reviews.",
+      "btn": "Read Story & Reviews"
+    },
     "soldOut": "Exhausted",
     "lastSpots": "Last {n} spots!",
     "onlySpotsLeft": "Only {n} spots left!",

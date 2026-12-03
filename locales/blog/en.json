@@ -19,5 +19,9 @@
   "errorNoId": "No article identifier was specified.",
   "errorNotFound": "The requested article does not exist or is not available.",
   "errorLoad": "An error occurred while loading the article.",
-  "volverBtn": "Back to About Us"
+  "volverBtn": "Back to About Us",
+  "comentariosPasajeros": "Traveler Reviews",
+  "comentariosSubtitulo": "Real experiences from those who lived this journey with Sueño Travel.",
+  "verItinerarioRelacionado": "View itinerary for this trip",
+  "viajeRealizadoTag": "Completed Trip"
 }

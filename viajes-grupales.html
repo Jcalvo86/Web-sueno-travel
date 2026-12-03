@@ -151,10 +151,11 @@
                 return;
             }
 
-            // Fetch departures and travels
+            // Fetch departures, travels, and blog posts
             const departures = await window.DataSource.getItems('departure') || [];
             const travels = await window.DataSource.getItems('travel') || [];
             const products = await window.DataSource.getItems('cms_products') || [];
+            const blogPosts = await window.DataSource.getItems('cms_posts') || [];
             const allTrips = [...travels, ...products];
 
             // Filter active departures
@@ -163,18 +164,35 @@
                 return !isDraft && dep.status !== 'cancelled';
             });
 
-            // Sort by departure date (closest first)
+            const parseLocalDate = (dateStr) => {
+                if (!dateStr) return null;
+                const datePart = String(dateStr).split('T')[0];
+                const parts = datePart.split('-').map(Number);
+                return parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(dateStr);
+            };
+
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const isPastDeparture = (dep) => {
+                if (dep.status === 'completed') return true;
+                const refDateStr = dep.endDate || dep.end_date || dep.departureDate || dep.departure_date;
+                const refDate = parseLocalDate(refDateStr);
+                return !!(refDate && !isNaN(refDate.getTime()) && refDate < todayStart);
+            };
+
+            // Sort: upcoming/active departures first (ascending), completed/past trips after (most recent first)
             activeDeps.sort((a, b) => {
-                const dateA = new Date(a.departureDate || a.departure_date || '9999-12-31');
-                const dateB = new Date(b.departureDate || b.departure_date || '9999-12-31');
-                return dateA - dateB;
+                const aCompleted = isPastDeparture(a);
+                const bCompleted = isPastDeparture(b);
+                if (aCompleted !== bCompleted) return aCompleted ? 1 : -1;
+                const dateA = parseLocalDate(a.departureDate || a.departure_date) || new Date('9999-12-31');
+                const dateB = parseLocalDate(b.departureDate || b.departure_date) || new Date('9999-12-31');
+                return aCompleted ? (dateB - dateA) : (dateA - dateB);
             });
 
             const formatDate = (dateStr) => {
                 if (!dateStr) return '';
-                const datePart = String(dateStr).split('T')[0];
-                const parts = datePart.split('-').map(Number);
-                const date = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(dateStr);
+                const date = parseLocalDate(dateStr);
                 return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
             };
 
@@ -190,14 +208,32 @@
                     const card = document.createElement('div');
                     card.className = 'bg-surface border border-outline-variant/60 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group flex flex-col';
                     
-                    const imgUrl = dep.imageUrl || dep.image_url || trip.headerImageUrl || trip.header_image_url || trip.imageUrl || trip.image_url || 'Imagenes/group_departure_default.jpg';
+                    const isCompleted = isPastDeparture(dep);
+                    const isClosed = dep.status === 'closed' || isCompleted;
+                    const blogPostId = dep.blog_post_id || dep.blogPostId || '';
+                    const explicitBlogCover = dep.use_blog_cover_image ?? dep.useBlogCoverImage;
+                    const useBlogCover = explicitBlogCover !== undefined && explicitBlogCover !== null
+                        ? Boolean(explicitBlogCover)
+                        : isCompleted;
+                    const linkedPost = blogPostId ? blogPosts.find(p => p.id === blogPostId || p.slug === blogPostId) : null;
+                    const postCoverUrl = linkedPost ? (linkedPost.cover_image || linkedPost.coverImage || linkedPost.headerImage || '') : '';
+                    const postFocusX = linkedPost ? Math.max(0, Math.min(100, Number.isFinite(Number(linkedPost.cover_focus_x ?? linkedPost.coverFocusX)) ? Number(linkedPost.cover_focus_x ?? linkedPost.coverFocusX) : 50)) : 50;
+                    const postFocusY = linkedPost ? Math.max(0, Math.min(100, Number.isFinite(Number(linkedPost.cover_focus_y ?? linkedPost.coverFocusY)) ? Number(linkedPost.cover_focus_y ?? linkedPost.coverFocusY) : 50)) : 50;
+                    const tripFocusX = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_x ?? trip.coverFocusX)) ? Number(trip.cover_focus_x ?? trip.coverFocusX) : 50));
+                    const tripFocusY = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_y ?? trip.coverFocusY)) ? Number(trip.cover_focus_y ?? trip.coverFocusY) : 50));
+                    const useBlogImgPosition = !!(useBlogCover && postCoverUrl);
+                    const finalFx = useBlogImgPosition ? postFocusX : (!(dep.imageUrl || dep.image_url) ? tripFocusX : 50);
+                    const finalFy = useBlogImgPosition ? postFocusY : (!(dep.imageUrl || dep.image_url) ? tripFocusY : 50);
+                    const spotsLeft = isClosed ? 0 : Math.max(0, (dep.capacity || 10) - (dep.passengersCount ?? dep.passengers_count ?? 0));
+                    
+                    const imgUrl = (useBlogCover && postCoverUrl)
+                        ? postCoverUrl
+                        : (dep.imageUrl || dep.image_url || trip.headerImageUrl || trip.header_image_url || trip.imageUrl || trip.image_url || 'Imagenes/group_departure_default.jpg');
                     const lang = window.i18n && typeof window.i18n.getCurrentLang === 'function' ? window.i18n.getCurrentLang() : 'es';
                     const tripTitle = lang === 'en' 
                         ? (dep.title_en || dep.titleEn || trip.title_en || trip.titleEn || dep.title || dep.name || trip.title || trip.name || 'Group Departure')
                         : (dep.title || dep.name || trip.title || trip.name || 'Salida Grupal');
                     
-                    const isClosed = dep.status === 'closed';
-                    const spotsLeft = isClosed ? 0 : Math.max(0, (dep.capacity || 10) - (dep.passengersCount ?? dep.passengers_count ?? 0));
                     const duration = Math.max(
                         Number(trip.duration_days) || 0,
                         Number(trip.durationDays) || 0,
@@ -213,7 +249,10 @@
                     let statusLabel = 'Abierto';
                     let statusColor = 'bg-primary/10 text-primary border-primary/20';
 
-                    if (dep.status === 'confirmed') {
+                    if (isCompleted) {
+                        statusLabel = window.i18n?.t('groups.status.completed', 'itineraries') || 'Viaje Realizado';
+                        statusColor = 'bg-secondary text-white border-secondary/30';
+                    } else if (dep.status === 'confirmed') {
                         statusLabel = window.i18n?.t('groups.status.confirmed', 'itineraries') || 'Salida Confirmada';
                         statusColor = 'bg-green-100 text-green-800 border-green-200';
                     } else if (spotsLeft <= 0) {
@@ -228,10 +267,12 @@
 
                     card.innerHTML = `
                         <div class="h-56 overflow-hidden relative">
-                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${tripTitle}">
+                            <img src="${imgUrl}" style="object-position: ${finalFx}% ${finalFy}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${tripTitle}">
+                            ${!isCompleted ? `
                             <div class="absolute top-4 right-4 bg-primary text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-md uppercase tracking-wider">
                                 ${duration} <span data-i18n="groups.card.days">${window.i18n?.t('groups.card.days', 'itineraries') || (typeof duration === 'number' ? 'Días' : '')}</span>
                             </div>
+                            ` : ''}
                             <div class="absolute top-4 left-4 ${statusColor} font-bold text-[10px] px-2.5 py-1 rounded-full shadow-sm uppercase tracking-wider border">
                                 ${statusLabel}
                             </div>
@@ -242,13 +283,20 @@
                         </div>
                         <div class="p-8 space-y-3 flex-1 flex flex-col">
                             <h3 class="font-display-lg text-xl font-bold text-primary group-hover:text-secondary transition-colors line-clamp-2">${tripTitle}</h3>
+                            ${isCompleted ? `
+                            <p class="text-sm font-semibold text-secondary flex items-center gap-1.5" data-i18n="groups.card.experiencePrompt">
+                                ${window.i18n?.t('groups.card.experiencePrompt', 'itineraries') || 'Conoce cómo fue nuestra experiencia'}
+                            </p>
+                            ` : `
                             <h4 class="text-lg font-bold text-secondary mb-2">
                                 ${formatDate(dep.departureDate || dep.departure_date)}
                                 ${(dep.endDate || dep.end_date) ? ` <span data-i18n="groups.card.to">${window.i18n?.t('groups.card.to', 'itineraries') || 'al'}</span> <span class="text-sm font-medium text-on-surface-variant">${formatDate(dep.endDate || dep.end_date)}</span>` : ''}
                             </h4>
+                            `}
                             <p class="text-sm text-on-surface-variant line-clamp-2 flex-1">${sub}</p>
                             
                             ${(() => {
+                                if (isCompleted) return '';
                                 if (dep.priceOverride) {
                                     return `
                                 <div class="mt-4 mb-2">
@@ -276,7 +324,14 @@
                                     <span data-i18n="groups.card.viewItinerary">${window.i18n?.t('groups.card.viewItinerary', 'itineraries') || 'Ver Itinerario'}</span>
                                 </a>
                                 ` : '<span></span>'}
-                                ${spotsLeft > 0 ? `
+                                ${isCompleted ? (
+                                    blogPostId ? `
+                                <a href="articulo.html?id=${encodeURIComponent(blogPostId)}" class="bg-secondary text-white px-4 py-2 rounded-lg font-bold text-xs hover:bg-primary transition-all shadow-sm inline-flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-sm">auto_stories</span>
+                                    <span data-i18n="groups.card.viewStory">${window.i18n?.t('groups.card.viewStory', 'itineraries') || 'Ver Crónica'}</span>
+                                </a>
+                                    ` : ''
+                                ) : spotsLeft > 0 ? `
                                 <button onclick="if(window.openContactModal) window.openContactModal('group', '${tripTitle.replace(/'/g, "\\'")}', '${formatDate(dep.departureDate || dep.departure_date)}')" class="bg-primary text-white px-4 py-2 rounded-lg font-bold text-xs hover:bg-secondary transition-all shadow-sm">
                                     <span data-i18n="groups.card.book">${window.i18n?.t('groups.card.book', 'itineraries') || 'Reservar Cupo'}</span>
                                 </button>

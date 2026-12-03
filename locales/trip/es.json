@@ -53,6 +53,11 @@
       "desc": "Elige una fecha fija de circuito, viaja a destino con nuestro apoyo en vuelos y realiza el tour con un grupo internacional guiado en español.",
       "btn": "Consultar Fechas de Grupo Abierto"
     },
+    "completedBanner": {
+      "badge": "Experiencia Realizada",
+      "text": "¿Quieres saber cómo vivimos este viaje? Lee el resumen de nuestra última salida y los comentarios de los pasajeros.",
+      "btn": "Ver Crónica y Comentarios"
+    },
     "available": "Disponible",
     "soldOut": "Agotado",
     "lastSpots": "¡Últimos {n} cupos!",

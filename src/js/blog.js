@@ -28,7 +28,7 @@ export const initBlogPage = async () => {
         console.error(err);
     }
 
-    // Unificar con SEED_ARTICLES asegurando unicidad
+    // Unificar con SEED_ARTICLES asegurando unicidad y filtrar borradores
     const seed = window.Glosaurio?.SEED_ARTICLES || [];
     if (!allArticles.length) {
         allArticles = seed;
@@ -40,6 +40,7 @@ export const initBlogPage = async () => {
         });
         allArticles = Array.from(map.values());
     }
+    allArticles = allArticles.filter(a => !a.is_draft && !a.isDraft);
 
     const renderArticles = (articles) => {
         if (!grid) return;
@@ -56,14 +57,16 @@ export const initBlogPage = async () => {
             const title = article.title || 'Sin título';
             const excerpt = article.excerpt || article.summary || '';
             const tag = article.tag || article.category || 'Bitácora';
-            const img = article.headerImage || article.coverImage || 'Imagenes/Sueno-travel-1.webp';
+            const img = article.headerImage || article.coverImage || article.cover_image || 'Imagenes/Sueno-travel-1.webp';
+            const focusX = Math.max(0, Math.min(100, Number.isFinite(Number(article.cover_focus_x ?? article.coverFocusX)) ? Number(article.cover_focus_x ?? article.coverFocusX) : 50));
+            const focusY = Math.max(0, Math.min(100, Number.isFinite(Number(article.cover_focus_y ?? article.coverFocusY)) ? Number(article.cover_focus_y ?? article.coverFocusY) : 50));
             const author = article.author || 'Jessica Lagos';
             const authorAvatar = article.authorAvatar || 'Imagenes/JessicaLagos.webp';
 
             return `
             <article class="bg-surface rounded-3xl overflow-hidden border border-outline-variant/30 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group hover:-translate-y-1">
                 <a href="articulo.html?id=${encodeURIComponent(id)}" class="relative aspect-[16/10] overflow-hidden block">
-                    <img src="${img}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="${img}" alt="${title}" loading="lazy" style="object-position: ${focusX}% ${focusY}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     <span class="absolute top-4 left-4 bg-secondary text-white text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full shadow-md">
                         ${tag}
                     </span>

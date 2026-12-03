@@ -38,11 +38,15 @@
       "viewItinerary": "View Itinerary",
       "book": "Book Spot",
       "soldOutBtn": "Sold Out",
+      "viewStory": "Read Story",
+      "completedBtn": "Completed",
+      "experiencePrompt": "Discover how our experience was",
       "accompaniedBadge": "Accompanied from Chile"
     },
     "status": {
       "confirmed": "Confirmed Departure",
       "soldOut": "Sold Out",
+      "completed": "Completed Trip",
       "lastSpots": "Only {spots} spots left!",
       "open": "Open"
     },

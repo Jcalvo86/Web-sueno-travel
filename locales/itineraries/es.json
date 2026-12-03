@@ -67,11 +67,15 @@
       "viewItinerary": "Ver Itinerario",
       "book": "Reservar Cupo",
       "soldOutBtn": "Agotado",
+      "viewStory": "Ver Crónica",
+      "completedBtn": "Realizado",
+      "experiencePrompt": "Conoce cómo fue nuestra experiencia",
       "accompaniedBadge": "Acompañado desde Chile"
     },
     "status": {
       "confirmed": "Salida Confirmada",
       "soldOut": "Agotado",
+      "completed": "Viaje Realizado",
       "lastSpots": "¡Últimos {spots} cupos!",
       "open": "Abierto"
     },

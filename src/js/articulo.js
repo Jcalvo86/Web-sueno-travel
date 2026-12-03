@@ -1,5 +1,38 @@
 import SEOManager from './seo-manager.js';
 
+const escapeHtml = (str = '') =>
+    String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+const formatArticleContent = (raw = '') => {
+    if (!raw) return '';
+    if (/<[a-z][\s\S]*>/i.test(raw)) return raw;
+    return raw
+        .split(/\n{2,}/)
+        .map(block => `<p>${escapeHtml(block.trim()).replace(/\n/g, '<br>')}</p>`)
+        .join('');
+};
+
+const getInitials = (name = '') => {
+    const parts = String(name).trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'ST';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const toSlug = (text = '') => {
+    if (window.generateSlug) return window.generateSlug(text);
+    return String(text)
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '');
+};
+
 export const loadArticleData = async () => {
     const params = new URLSearchParams(window.location.search);
     const articleId = params.get('id');
@@ -69,15 +102,89 @@ export const loadArticleData = async () => {
         }
 
         const headerImgEl = document.getElementById('article-header-image');
-        const coverImageUrl = article.headerImage || article.coverImage;
+        const coverImageUrl = article.headerImage || article.coverImage || article.cover_image;
+        const focusX = Math.max(0, Math.min(100, Number.isFinite(Number(article.cover_focus_x ?? article.coverFocusX)) ? Number(article.cover_focus_x ?? article.coverFocusX) : 50));
+        const focusY = Math.max(0, Math.min(100, Number.isFinite(Number(article.cover_focus_y ?? article.coverFocusY)) ? Number(article.cover_focus_y ?? article.coverFocusY) : 50));
         if (coverImageUrl) {
             headerImgEl.src = coverImageUrl;
             headerImgEl.alt = article.title;
+            headerImgEl.style.objectPosition = `${focusX}% ${focusY}%`;
         } else {
             headerImgEl.parentElement.style.display = 'none';
         }
 
-        document.getElementById('article-content').innerHTML = article.content || '';
+        document.getElementById('article-content').innerHTML = formatArticleContent(article.content || '');
+
+        // Metadatos de viaje realizado (fecha + enlace al itinerario)
+        const tripDateLabel = article.trip_date_label || article.tripDateLabel || '';
+        const relatedTravelId = article.related_travel_id || article.relatedTravelId || '';
+        const tripMetaEl = document.getElementById('article-trip-meta');
+        if (tripMetaEl && (tripDateLabel || relatedTravelId)) {
+            const metaParts = [];
+            if (tripDateLabel) {
+                metaParts.push(`
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/10 text-secondary text-xs font-bold">
+                        <span class="material-symbols-outlined text-sm">event_available</span>
+                        <span>${escapeHtml(tripDateLabel)}</span>
+                    </span>
+                `);
+            }
+            if (relatedTravelId && window.DataSource) {
+                try {
+                    const travels = await window.DataSource.getItems('travel') || [];
+                    const relTravel = travels.find(t => t.id === relatedTravelId);
+                    if (relTravel) {
+                        const slug = toSlug(relTravel.title || relTravel.name || '');
+                        const linkLabel = window.i18n?.t('verItinerarioRelacionado', 'blog') || 'Ver itinerario de este viaje';
+                        metaParts.push(`
+                            <a href="viaje.html?nombre=${encodeURIComponent(slug)}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary text-white text-xs font-bold hover:bg-secondary transition-colors">
+                                <span class="material-symbols-outlined text-sm">flight_takeoff</span>
+                                <span data-i18n="verItinerarioRelacionado">${escapeHtml(linkLabel)}</span>
+                            </a>
+                        `);
+                    }
+                } catch (err) {
+                    console.warn('No se pudo cargar el viaje relacionado:', err);
+                }
+            }
+            if (metaParts.length > 0) {
+                tripMetaEl.innerHTML = metaParts.join('');
+                tripMetaEl.classList.remove('hidden');
+                tripMetaEl.classList.add('flex');
+            }
+        }
+
+        // Comentarios de los pasajeros
+        const rawComments = Array.isArray(article.passenger_comments)
+            ? article.passenger_comments
+            : (Array.isArray(article.passengerComments) ? article.passengerComments : []);
+        const validComments = rawComments.filter(c => c && ((c.author || '').trim() || (c.text || '').trim()));
+        const commentsSection = document.getElementById('passenger-comments-section');
+        const commentsGrid = document.getElementById('passenger-comments-grid');
+        if (commentsSection && commentsGrid && validComments.length > 0) {
+            commentsGrid.innerHTML = validComments.map(c => {
+                const author = escapeHtml(c.author || 'Viajero Sueño Travel');
+                const origin = escapeHtml(c.origin || '');
+                const text = escapeHtml(c.text || '').replace(/\n/g, '<br>');
+                const initials = escapeHtml(getInitials(c.author || 'ST'));
+                return `
+                    <blockquote class="bg-surface border border-outline-variant/40 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col justify-between gap-5 relative">
+                        <span class="material-symbols-outlined text-3xl text-secondary/30 select-none">format_quote</span>
+                        <p class="text-on-surface-variant text-sm md:text-base leading-relaxed italic">"${text}"</p>
+                        <footer class="flex items-center gap-3 pt-4 border-t border-outline-variant/20">
+                            <div class="w-10 h-10 rounded-full bg-secondary/15 text-secondary font-bold text-xs flex items-center justify-center shrink-0 border border-secondary/20">
+                                ${initials}
+                            </div>
+                            <div>
+                                <p class="font-bold text-primary text-sm">${author}</p>
+                                ${origin ? `<p class="text-xs text-on-surface-variant/80">${origin}</p>` : ''}
+                            </div>
+                        </footer>
+                    </blockquote>
+                `;
+            }).join('');
+            commentsSection.classList.remove('hidden');
+        }
 
         // Dynamic SEO & AEO (Open Graph, Meta Tags & Schema.org JSON-LD)
         const canonicalUrl = `https://suenotravel.cl/articulo.html?id=${encodeURIComponent(article.id || article.slug)}`;
@@ -120,27 +227,35 @@ export const loadArticleData = async () => {
         const relatedSection = document.getElementById('related-articles-section');
         const relatedGrid = document.getElementById('related-articles-grid');
         if (relatedSection && relatedGrid && related.length > 0) {
-            relatedGrid.innerHTML = related.map(rel => `
+            relatedGrid.innerHTML = related.map(rel => {
+                const relFocusX = Math.max(0, Math.min(100, Number.isFinite(Number(rel.cover_focus_x ?? rel.coverFocusX)) ? Number(rel.cover_focus_x ?? rel.coverFocusX) : 50));
+                const relFocusY = Math.max(0, Math.min(100, Number.isFinite(Number(rel.cover_focus_y ?? rel.coverFocusY)) ? Number(rel.cover_focus_y ?? rel.coverFocusY) : 50));
+                return `
                 <a href="articulo.html?id=${encodeURIComponent(rel.id || rel.slug)}" class="group bg-surface rounded-2xl overflow-hidden border border-outline-variant/30 hover:border-secondary transition-all flex flex-col">
                     <div class="aspect-[16/10] overflow-hidden">
-                        <img src="${rel.headerImage || rel.coverImage || 'Imagenes/Sueno-travel-1.webp'}" alt="${rel.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <img src="${rel.headerImage || rel.coverImage || rel.cover_image || 'Imagenes/Sueno-travel-1.webp'}" alt="${rel.title}" style="object-position: ${relFocusX}% ${relFocusY}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     </div>
                     <div class="p-6 flex flex-col flex-grow">
-                        <span class="text-xs font-bold uppercase tracking-wider text-secondary mb-2">${rel.tag || 'Bitácora'}</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-secondary mb-2">${rel.tag || rel.category || 'Bitácora'}</span>
                         <h4 class="text-lg font-bold text-primary group-hover:text-secondary transition-colors line-clamp-2 mb-2 font-display-lg">${rel.title}</h4>
-                        <p class="text-on-surface-variant text-sm line-clamp-2 mb-4">${rel.excerpt || ''}</p>
+                        <p class="text-on-surface-variant text-sm line-clamp-2 mb-4">${rel.excerpt || rel.summary || ''}</p>
                         <span class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-secondary">
                             Leer historia <span class="material-symbols-outlined text-base group-hover:translate-x-1 transition-transform">arrow_forward</span>
                         </span>
                     </div>
                 </a>
-            `).join('');
+            `;
+            }).join('');
             relatedSection.classList.remove('hidden');
         }
 
         // Transition states
         document.getElementById('loading-state').classList.add('hidden');
         document.getElementById('content-state').classList.remove('hidden');
+
+        if (window.i18n && typeof window.i18n.applyTranslations === 'function') {
+            window.i18n.applyTranslations('blog');
+        }
 
     } catch (e) {
         console.error(e);

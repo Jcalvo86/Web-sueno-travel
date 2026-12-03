@@ -425,7 +425,11 @@
         document.getElementById('info-duration').textContent = dest.guideRecommendedDuration || window.i18n?.t('info.defaultDuration', 'destination') || 'Consultar con asesores.';
         
         // Hero background image
-        document.getElementById('hero-bg').style.backgroundImage = `url('${heroBg}')`;
+        const heroBgEl = document.getElementById('hero-bg');
+        const destFx = Math.max(0, Math.min(100, Number.isFinite(Number(dest.cover_focus_x ?? dest.coverFocusX)) ? Number(dest.cover_focus_x ?? dest.coverFocusX) : 50));
+        const destFy = Math.max(0, Math.min(100, Number.isFinite(Number(dest.cover_focus_y ?? dest.coverFocusY)) ? Number(dest.cover_focus_y ?? dest.coverFocusY) : 50));
+        heroBgEl.style.backgroundImage = `url('${heroBg}')`;
+        heroBgEl.style.backgroundPosition = `${destFx}% ${destFy}%`;
 
         // Tags
         const tagsContainer = document.getElementById('dest-tags');
@@ -539,6 +543,8 @@
                     card.className = 'explore-card bg-surface border border-outline-variant/60 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group flex flex-col justify-between';
                     
                     const imgUrl = city.imageUrl || city.image_url || city.headerImageUrl || city.header_image_url || 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=800';
+                    const cityFx = Math.max(0, Math.min(100, Number.isFinite(Number(city.cover_focus_x ?? city.coverFocusX)) ? Number(city.cover_focus_x ?? city.coverFocusX) : 50));
+                    const cityFy = Math.max(0, Math.min(100, Number.isFinite(Number(city.cover_focus_y ?? city.coverFocusY)) ? Number(city.cover_focus_y ?? city.coverFocusY) : 50));
                     const cityCategories = city.locationType || 'Ciudad';
                     
                     card.setAttribute('data-type', 'city');
@@ -548,7 +554,7 @@
                     card.innerHTML = `
                         <div>
                             <div class="h-48 overflow-hidden relative">
-                                <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${city.name}">
+                                <img src="${imgUrl}" style="object-position: ${cityFx}% ${cityFy}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${city.name}">
                                 <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-primary font-bold text-[10px] px-2.5 py-1 rounded-full shadow-sm uppercase tracking-wider">
                                     ${cityCategories}
                                 </div>
@@ -573,6 +579,8 @@
                     card.className = 'explore-card bg-surface border border-outline-variant/60 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group flex flex-col justify-between';
                     
                     const imgUrl = attr.imageUrl || attr.image_url || attr.headerImageUrl || attr.header_image_url || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=800';
+                    const attrFx = Math.max(0, Math.min(100, Number.isFinite(Number(attr.cover_focus_x ?? attr.coverFocusX)) ? Number(attr.cover_focus_x ?? attr.coverFocusX) : 50));
+                    const attrFy = Math.max(0, Math.min(100, Number.isFinite(Number(attr.cover_focus_y ?? attr.coverFocusY)) ? Number(attr.cover_focus_y ?? attr.coverFocusY) : 50));
                     const attrCategories = attr.locationType || 'Atracción';
                     const cityId = attr.parent_city_id || attr.parentCityId || '';
                     
@@ -584,7 +592,7 @@
                     card.innerHTML = `
                         <div>
                             <div class="h-48 overflow-hidden relative">
-                                <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${attr.name}">
+                                <img src="${imgUrl}" style="object-position: ${attrFx}% ${attrFy}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${attr.name}">
                                 <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-md text-primary font-bold text-[10px] px-2.5 py-1 rounded-full shadow-sm uppercase tracking-wider">
                                     ${attrCategories}
                                 </div>
@@ -660,6 +668,8 @@
                     card.className = 'bg-surface border border-outline-variant/60 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group';
                     
                     const imgUrl = trip.headerImageUrl || trip.header_image_url || trip.imageUrl || trip.image_url || (trip.itinerary && trip.itinerary[0]?.imageUrl) || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=800';
+                    const tripFx = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_x ?? trip.coverFocusX)) ? Number(trip.cover_focus_x ?? trip.coverFocusX) : 50));
+                    const tripFy = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_y ?? trip.coverFocusY)) ? Number(trip.cover_focus_y ?? trip.coverFocusY) : 50));
                     const tripTitle = trip.title || trip.name;
                     const duration = Math.max(
                         Number(trip.duration_days) || 0,
@@ -672,7 +682,7 @@
 
                     card.innerHTML = `
                         <div class="h-56 overflow-hidden relative">
-                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${tripTitle}">
+                            <img src="${imgUrl}" style="object-position: ${tripFx}% ${tripFy}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${tripTitle}">
                             <div class="absolute top-4 right-4 bg-primary text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-md uppercase tracking-wider">
                                 ${duration} <span data-i18n="itineraries.card.days">${window.i18n?.t('itineraries.card.days', 'destination') || (typeof duration === 'number' ? 'Días' : '')}</span>
                             </div>

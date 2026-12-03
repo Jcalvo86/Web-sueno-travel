@@ -460,6 +460,8 @@ export async function fetchActiveTrips() {
                     title: lang === 'en' ? (item.title_en || item.titleEn || item.name_en || item.nameEn || item.title || item.name) : (item.title || item.name),
                     desc: lang === 'en' ? (item.description_en || item.descriptionEn || item.description || (destSum ? (Array.isArray(destSum) ? destSum.join(', ') : destSum) : '')) : (item.description || (destSum ? (Array.isArray(destSum) ? destSum.join(', ') : destSum) : '')),
                     imgUrl: item.headerImageUrl || item.header_image_url || item.imageUrl || item.image_url || (item.itinerary && item.itinerary[0]?.imageUrl) || '',
+                    coverFocusX: Math.max(0, Math.min(100, Number.isFinite(Number(item.cover_focus_x ?? item.coverFocusX)) ? Number(item.cover_focus_x ?? item.coverFocusX) : 50)),
+                    coverFocusY: Math.max(0, Math.min(100, Number.isFinite(Number(item.cover_focus_y ?? item.coverFocusY)) ? Number(item.cover_focus_y ?? item.coverFocusY) : 50)),
                     isDraft: isDraft,
                     flavorText: lang === 'en' ? (item.flavorText_en || item.flavorTextEn || item.flavor_text_en || item.flavorText || item.flavor_text || item.agency || '') : (item.flavorText || item.flavor_text || item.agency || ''),
                     days: Math.max(
@@ -490,6 +492,8 @@ export async function fetchActiveTrips() {
                 title: lang === 'en' ? (item.name_en || item.nameEn || item.title_en || item.titleEn || item.name || item.title) : (item.name || item.title),
                 desc: lang === 'en' ? (item.overview_en || item.overviewEn || item.subtitle_en || item.subtitleEn || item.overview || item.subtitle || '') : (item.overview || item.subtitle || ''),
                 imgUrl: item.headerImageUrl || item.header_image_url || item.imageUrl || '',
+                coverFocusX: Math.max(0, Math.min(100, Number.isFinite(Number(item.cover_focus_x ?? item.coverFocusX)) ? Number(item.cover_focus_x ?? item.coverFocusX) : 50)),
+                coverFocusY: Math.max(0, Math.min(100, Number.isFinite(Number(item.cover_focus_y ?? item.coverFocusY)) ? Number(item.cover_focus_y ?? item.coverFocusY) : 50)),
                 isDraft: item.isDraft || item.status === 'hidden',
                 flavorText: lang === 'en' ? (item.flavorText_en || item.flavorTextEn || item.flavor_text_en || item.flavorText || item.flavor_text || item.agency || '') : (item.flavorText || item.flavor_text || item.agency || ''),
                 days: '', nights: '', locations: '', date: ''
@@ -557,7 +561,10 @@ export function renderTripCards(trips) {
         }
         
         const bgDiv = node.querySelector('.trip-card-bg');
-        if (bgDiv) bgDiv.style.backgroundImage = `url("${bgImg}")`;
+        if (bgDiv) {
+            bgDiv.style.backgroundImage = `url("${bgImg}")`;
+            bgDiv.style.backgroundPosition = `${trip.coverFocusX ?? 50}% ${trip.coverFocusY ?? 50}%`;
+        }
 
         const titleSpan = node.querySelector('.trip-chip-title');
         if (titleSpan) titleSpan.textContent = trip.title;

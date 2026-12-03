@@ -171,6 +171,8 @@
             if (activeTrips.length > 0) {
                 activeTrips.forEach(trip => {
                     const imgUrl = trip.headerImageUrl || trip.header_image_url || trip.imageUrl || trip.image_url || (trip.itinerary && trip.itinerary[0]?.imageUrl) || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=800';
+                    const tripFx = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_x ?? trip.coverFocusX)) ? Number(trip.cover_focus_x ?? trip.coverFocusX) : 50));
+                    const tripFy = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_y ?? trip.coverFocusY)) ? Number(trip.cover_focus_y ?? trip.coverFocusY) : 50));
                     const tripTitle = trip.title || trip.name;
                     const duration = Math.max(
                         Number(trip.duration_days) || 0,
@@ -191,7 +193,7 @@
                     
                     card.innerHTML = `
                         <div class="h-56 overflow-hidden relative">
-                            <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${tripTitle}">
+                            <img src="${imgUrl}" style="object-position: ${tripFx}% ${tripFy}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${tripTitle}">
                                 <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-primary shadow-sm flex items-center gap-1">
                                     <span class="material-symbols-outlined text-[14px]">schedule</span>
                                     ${duration} <span data-i18n="card.days" data-i18n-ns="itineraries">${window.i18n?.t('card.days', 'itineraries') || 'días'}</span>
