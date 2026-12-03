@@ -1,4 +1,5 @@
 import SEOManager from './seo-manager.js';
+import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './testimonials-renderer.js';
 
     // Smooth reveal on scroll logic
     const setupRevealObserver = () => {
@@ -1198,7 +1199,8 @@ import SEOManager from './seo-manager.js';
                 document.getElementById('section-itinerary'),
                 document.getElementById('section-gallery'),
                 document.getElementById('section-services'),
-                document.getElementById('section-info')
+                document.getElementById('section-info'),
+                document.getElementById('section-testimonials')
             ];
 
             window.addEventListener('scroll', () => {
@@ -1225,6 +1227,34 @@ import SEOManager from './seo-manager.js';
             });
         };
         setupScrollSpy();
+
+        // Conditional Testimonials for this Trip
+        fetchPublishedTestimonials().then(allTestimonials => {
+            const tripTestimonials = allTestimonials.filter(t => {
+                const ids = Array.isArray(t.travel_ids) ? t.travel_ids : (Array.isArray(t.travelIds) ? t.travelIds : []);
+                return ids.includes(trip.id);
+            });
+            const sec = document.getElementById('section-testimonials');
+            const tocLink = document.getElementById('toc-link-testimonials');
+            if (sec && tripTestimonials.length > 0) {
+                const titleStr = window.i18n?.t('testimonials.title', 'trip') || 'Viajeros que vivieron esta ruta';
+                const subStr = window.i18n?.t('testimonials.subtitle', 'trip') || 'Experiencias reales de quienes recorrieron este itinerario con nosotros.';
+                sec.innerHTML = `
+                    <div class="border-t border-outline-variant/60 pt-14 space-y-8">
+                        <div class="text-center space-y-2">
+                            <h2 class="font-display-lg text-3xl md:text-4xl font-bold text-primary" data-i18n="testimonials.title" data-i18n-ns="trip">${titleStr}</h2>
+                            <p class="text-on-surface-variant max-w-2xl mx-auto" data-i18n="testimonials.subtitle" data-i18n-ns="trip">${subStr}</p>
+                        </div>
+                        <div id="trip-testimonials-carousel"></div>
+                    </div>`;
+                renderTestimonialsCarousel(document.getElementById('trip-testimonials-carousel'), tripTestimonials, { compact: true });
+                sec.classList.remove('hidden');
+                if (tocLink) tocLink.classList.remove('hidden');
+            } else {
+                if (sec) sec.classList.add('hidden');
+                if (tocLink) tocLink.classList.add('hidden');
+            }
+        });
 
         // Switch layouts
         document.getElementById('loading-state').classList.add('hidden');

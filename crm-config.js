@@ -8,7 +8,7 @@ window.CRM_CONFIG = {
     projectId: "suenotravel"    // Reemplaza con tu Project ID de Firebase
   },
   // 2. Active Modules for this project
-  activeModules: ["travel", "location", "departure", "blog"],
+  activeModules: ["travel", "location", "departure", "blog", "testimonial"],
   // 3. Project Branding Customizations
   branding: {
     appName: "Sueño Travel",

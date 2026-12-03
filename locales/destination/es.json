@@ -9,7 +9,12 @@
     "overview": "Resumen General",
     "map": "Ubicación y Mapa",
     "explore": "Qué Visitar",
-    "itineraries": "Itinerarios"
+    "itineraries": "Itinerarios",
+    "testimonials": "Testimonios"
+  },
+  "testimonials": {
+    "title": "Experiencias en este destino",
+    "subtitle": "Historias reales de viajeros que descubrieron este lugar con Sueño Travel."
   },
   "overview": {
     "travelStyle": "Estilo del Viaje"

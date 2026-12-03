@@ -13,7 +13,12 @@
     "itinerary": "Itinerary",
     "gallery": "Gallery",
     "services": "Services",
-    "summary": "Summary"
+    "summary": "Summary",
+    "testimonials": "Testimonials"
+  },
+  "testimonials": {
+    "title": "Travelers who lived this route",
+    "subtitle": "Real stories from travelers who experienced this itinerary with us."
   },
   "overview": {
     "title": "The Magic of your Destination",

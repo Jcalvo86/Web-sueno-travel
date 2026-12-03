@@ -22,25 +22,26 @@
     "prev": "Previous testimonial",
     "next": "Next testimonial",
     "testimonialDots": "Testimonials",
+    "viewDot": "View testimonial",
     "camila": {
-      "title": "Camila y Juane",
-      "location": "Atenas y Santorini, Grecia",
-      "text": "Un itinerario pausado, con tiempo para la Acrópolis y las callejuelas de Santorini. Cada traslado y reserva estuvo resuelto; viajamos sin prisa y con la sensación de que todo estaba cuidado."
+      "title": "Camila & Juane",
+      "location": "Athens and Santorini, Greece",
+      "text": "An unhurried itinerary, with time for the Acropolis and the winding streets of Santorini. Every transfer and reservation was taken care of; we traveled without rush and felt everything was thoughtfully arranged."
     },
     "daniela": {
-      "title": "Viaje Grupal Turquía",
-      "location": "Capadocia, Éfeso y Pamukkale, Turquía",
-      "text": "Tres paisajes distintos en un mismo viaje: las cuevas de Capadocia, el teatro de Éfeso y las terrazas blancas de Pamukkale. Lo pasamos muy bien, gracias."
+      "title": "Turkey Group Trip",
+      "location": "Cappadocia, Ephesus and Pamukkale, Turkey",
+      "text": "Three distinct landscapes in one trip: the caves of Cappadocia, the theater of Ephesus, and the white terraces of Pamukkale. We had a wonderful time, thank you."
     },
     "morin": {
       "title": "Morin M.",
-      "location": "Luxor, Egipto",
-      "text": "Caminar por Karnak con un guía que explica sin prisa cambia por completo la visita. El hotel, los horarios y el cruce del Nilo estuvieron maravillosos. Volvería a viajar así, con alguien que conoce el destino de verdad."
+      "location": "Luxor, Egypt",
+      "text": "Walking through Karnak with a guide who explains everything unhurriedly completely transforms the visit. The hotel, schedules, and Nile crossing were wonderful. I would travel like this again, with someone who truly knows the destination."
     },
     "javiera": {
       "title": "Javiera T.",
-      "location": "Egipto, Jordania, Turquía",
-      "text": "Todo el viaje fue maravilloso, me recomendaron lugares que no tenía previsto y creo que fue lo mejor."
+      "location": "Egypt, Jordan, Turkey",
+      "text": "The entire trip was wonderful; they recommended places I hadn't planned on visiting and I think that was the best part."
     }
   },
   "conocenos": {

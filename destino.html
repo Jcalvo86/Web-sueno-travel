@@ -92,6 +92,9 @@
                     <a id="toc-link-itineraries" href="#itineraries-section" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
                         <span class="material-symbols-outlined text-base">route</span> <span data-i18n="sidebar.itineraries">Itinerarios</span>
                     </a>
+                    <a id="toc-link-testimonials" href="#testimonials-section" class="toc-link hidden flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-base">format_quote</span> <span data-i18n="sidebar.testimonials">Testimonios</span>
+                    </a>
                 </nav>
             </div>
         </aside>
@@ -181,6 +184,9 @@
                     <!-- Dynamic itinerary cards go here -->
                 </div>
             </div>
+
+            <!-- 6. Conditional Testimonials Section -->
+            <div id="testimonials-section" class="hidden border-t border-outline-variant/60 pt-16 space-y-8 scroll-mt-28"></div>
         </div>
     </section>
 </div>
@@ -206,6 +212,7 @@
 
 <script type="module">
     import SEOManager from './src/js/seo-manager.js';
+    import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './src/js/testimonials-renderer.js';
 
     const setupExploreFilter = (relatedCities, relatedAttractions, locations) => {
         const filterContainer = document.getElementById('explore-filter-container');
@@ -706,6 +713,32 @@
         } catch (err) {
             console.error('Error loading itineraries for destination:', err);
         }
+
+        // Conditional Testimonials for this Destination
+        fetchPublishedTestimonials().then(allTestimonials => {
+            const destTestimonials = allTestimonials.filter(t => {
+                const ids = Array.isArray(t.location_ids) ? t.location_ids : (Array.isArray(t.locationIds) ? t.locationIds : []);
+                return ids.includes(dest.id);
+            });
+            const sec = document.getElementById('testimonials-section');
+            const tocLink = document.getElementById('toc-link-testimonials');
+            if (sec && destTestimonials.length > 0) {
+                const titleStr = window.i18n?.t('testimonials.title', 'destination') || 'Experiencias en este destino';
+                const subStr = window.i18n?.t('testimonials.subtitle', 'destination') || 'Historias reales de viajeros que descubrieron este lugar con Sueño Travel.';
+                sec.innerHTML = `
+                    <div class="text-center space-y-2">
+                        <h2 class="font-display-lg text-3xl md:text-4xl font-bold text-primary" data-i18n="testimonials.title" data-i18n-ns="destination">${titleStr}</h2>
+                        <p class="text-on-surface-variant max-w-xl mx-auto" data-i18n="testimonials.subtitle" data-i18n-ns="destination">${subStr}</p>
+                    </div>
+                    <div id="destination-testimonials-carousel"></div>`;
+                renderTestimonialsCarousel(document.getElementById('destination-testimonials-carousel'), destTestimonials, { compact: true });
+                sec.classList.remove('hidden');
+                if (tocLink) tocLink.classList.remove('hidden');
+            } else {
+                if (sec) sec.classList.add('hidden');
+                if (tocLink) tocLink.classList.add('hidden');
+            }
+        });
 
         // Display page layout
         document.getElementById('loading-state').classList.add('hidden');

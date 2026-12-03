@@ -9,7 +9,12 @@
     "overview": "Overview",
     "map": "Location & Map",
     "explore": "What to Visit",
-    "itineraries": "Itineraries"
+    "itineraries": "Itineraries",
+    "testimonials": "Testimonials"
+  },
+  "testimonials": {
+    "title": "Experiences in this destination",
+    "subtitle": "Real stories from travelers who discovered this place with Sueño Travel."
   },
   "overview": {
     "travelStyle": "Travel Style"

@@ -13,7 +13,12 @@
     "itinerary": "Itinerario",
     "gallery": "Galería",
     "services": "Servicios",
-    "summary": "Resumen"
+    "summary": "Resumen",
+    "testimonials": "Testimonios"
+  },
+  "testimonials": {
+    "title": "Viajeros que vivieron esta ruta",
+    "subtitle": "Experiencias reales de quienes recorrieron este itinerario con nosotros."
   },
   "overview": {
     "title": "La Magia de tu Destino",

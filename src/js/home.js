@@ -1,4 +1,5 @@
 // home.js - Extracted logic for home page interactions
+import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './testimonials-renderer.js';
 
 // ==========================================
 // GLOBALS & CONSTANTS
@@ -17,9 +18,9 @@ const VISITAR_DATA = {
     egipto: {
         images: [
             'Imagenes/egipto5.webp',
-            'Imagenes/egipto6.jpg',
+            'Imagenes/egipto6.webp',
             'Imagenes/egipto7.webp',
-            'Imagenes/egipto8.jpg'
+            'Imagenes/egipto8.webp'
         ],
         locations: [
             {
@@ -291,12 +292,13 @@ export function initTestimonials() {
     const next = document.getElementById('testimonial-next');
     if (!dots || !slides.length) return;
     dots.innerHTML = '';
+    const viewDotLabel = window.i18n?.t('testimonios.viewDot', 'home') || 'Ver testimonio';
     slides.forEach((_, i) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center';
         btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-label', `Ver testimonio ${i + 1}`);
+        btn.setAttribute('aria-label', `${viewDotLabel} ${i + 1}`);
         btn.innerHTML = '<span class="testimonial-dot-mark h-2 w-2 rounded-full bg-[#CBC2B9] transition-all duration-200 block"></span>';
         btn.addEventListener('click', () => showTestimonial(i));
         dots.appendChild(btn);
@@ -668,6 +670,15 @@ const initHome = async () => {
     initHeroSlider();
     initHeroParallax();
 
+    // Load dynamic testimonials for Home (fallback to static HTML if none)
+    fetchPublishedTestimonials().then(allTestimonials => {
+        const homeTestimonials = allTestimonials.filter(t => t.show_on_home ?? t.showOnHome);
+        const container = document.querySelector('#testimonios .relative.max-w-5xl.mx-auto');
+        if (container && homeTestimonials.length > 0) {
+            renderTestimonialsCarousel(container, homeTestimonials);
+        }
+    });
+
     const trips = await fetchActiveTrips();
     if(trips && trips.length > 0) {
         renderTripCards(trips);
@@ -694,4 +705,16 @@ window.addEventListener('languageChanged', async () => {
     }
     // Re-render What to visit section in the new language
     selectVisitarCountry(currentCountry);
+    // Update testimonial dot aria-labels or re-render dynamic testimonials
+    const allTestimonials = await fetchPublishedTestimonials();
+    const homeTestimonials = allTestimonials.filter(t => t.show_on_home ?? t.showOnHome);
+    const container = document.querySelector('#testimonios .relative.max-w-5xl.mx-auto');
+    if (container && homeTestimonials.length > 0) {
+        renderTestimonialsCarousel(container, homeTestimonials);
+    } else {
+        const viewDotLabel = window.i18n?.t('testimonios.viewDot', 'home') || 'Ver testimonio';
+        document.querySelectorAll('#testimonial-dots button').forEach((btn, i) => {
+            btn.setAttribute('aria-label', `${viewDotLabel} ${i + 1}`);
+        });
+    }
 });
