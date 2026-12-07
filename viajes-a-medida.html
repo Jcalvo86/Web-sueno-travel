@@ -105,37 +105,62 @@
     </div>
 </section>
 
-<!-- Inspiration Itineraries Section -->
+<!-- Destinations & Places Section -->
 <section class="py-16 bg-surface-container-low border-y border-outline-variant/20 px-margin-mobile md:px-margin-desktop">
     <div class="max-w-container-max mx-auto">
         <div class="text-center mb-12 space-y-3">
-            <h2 class="font-display-lg text-3xl md:text-4xl font-bold text-primary" data-i18n="medida.inspiration.title">Rutas de Inspiración para Adaptar</h2>
-            <p class="text-on-surface-variant max-w-2xl mx-auto" data-i18n="medida.inspiration.subtitle">Cualquiera de estos programas base puede modificarse según tus gustos, agregar días o combinar países.</p>
+            <h2 class="font-display-lg text-3xl md:text-4xl font-bold text-primary" data-i18n="medida.destinations.title">Destinos y Lugares para Diseñar Tu Viaje</h2>
+            <p class="text-on-surface-variant max-w-2xl mx-auto" data-i18n="medida.destinations.subtitle">Explora nuestros 4 destinos principales y los lugares icónicos que puedes combinar libremente según tus intereses y días disponibles.</p>
         </div>
 
-        <div id="inspiration-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <!-- Skeleton Card 1 -->
+        <div id="custom-destinations-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Skeleton Cards -->
             <div class="bg-surface border border-outline-variant/30 rounded-3xl overflow-hidden shadow-sm animate-pulse flex flex-col">
                 <div class="h-56 bg-outline-variant/20"></div>
                 <div class="p-6 space-y-4 flex-1 flex flex-col">
-                    <div class="h-6 bg-outline-variant/20 rounded-md w-3/4"></div>
-                    <div class="h-4 bg-outline-variant/20 rounded-md w-1/2"></div>
+                    <div class="h-6 bg-outline-variant/20 rounded-md w-1/2"></div>
+                    <div class="h-4 bg-outline-variant/20 rounded-md w-3/4"></div>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <div class="h-7 w-24 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-28 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-20 bg-outline-variant/20 rounded-full"></div>
+                    </div>
                 </div>
             </div>
-            <!-- Skeleton Card 2 -->
             <div class="bg-surface border border-outline-variant/30 rounded-3xl overflow-hidden shadow-sm animate-pulse flex flex-col">
                 <div class="h-56 bg-outline-variant/20"></div>
                 <div class="p-6 space-y-4 flex-1 flex flex-col">
-                    <div class="h-6 bg-outline-variant/20 rounded-md w-3/4"></div>
-                    <div class="h-4 bg-outline-variant/20 rounded-md w-1/2"></div>
+                    <div class="h-6 bg-outline-variant/20 rounded-md w-1/2"></div>
+                    <div class="h-4 bg-outline-variant/20 rounded-md w-3/4"></div>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <div class="h-7 w-24 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-28 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-20 bg-outline-variant/20 rounded-full"></div>
+                    </div>
                 </div>
             </div>
-            <!-- Skeleton Card 3 -->
             <div class="bg-surface border border-outline-variant/30 rounded-3xl overflow-hidden shadow-sm animate-pulse flex flex-col">
                 <div class="h-56 bg-outline-variant/20"></div>
                 <div class="p-6 space-y-4 flex-1 flex flex-col">
-                    <div class="h-6 bg-outline-variant/20 rounded-md w-3/4"></div>
-                    <div class="h-4 bg-outline-variant/20 rounded-md w-1/2"></div>
+                    <div class="h-6 bg-outline-variant/20 rounded-md w-1/2"></div>
+                    <div class="h-4 bg-outline-variant/20 rounded-md w-3/4"></div>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <div class="h-7 w-24 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-28 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-20 bg-outline-variant/20 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-surface border border-outline-variant/30 rounded-3xl overflow-hidden shadow-sm animate-pulse flex flex-col">
+                <div class="h-56 bg-outline-variant/20"></div>
+                <div class="p-6 space-y-4 flex-1 flex flex-col">
+                    <div class="h-6 bg-outline-variant/20 rounded-md w-1/2"></div>
+                    <div class="h-4 bg-outline-variant/20 rounded-md w-3/4"></div>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <div class="h-7 w-24 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-28 bg-outline-variant/20 rounded-full"></div>
+                        <div class="h-7 w-20 bg-outline-variant/20 rounded-full"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -162,9 +187,18 @@
     </div>
 </section>
 
-<!-- Dynamic Loader for Inspiration Itineraries -->
+<!-- Dynamic Loader for Countries & Places -->
 <script>
-    const loadInspirationTrips = async () => {
+    const SIGNATURE_COUNTRIES = [
+        { slug: 'egipto', defaultName: 'Egipto', defaultNameEn: 'Egypt', keys: ['egipto', 'egypt'], fallbackImage: 'Imagenes/Sueno-travel-1.webp' },
+        { slug: 'jordania', defaultName: 'Jordania', defaultNameEn: 'Jordan', keys: ['jordania', 'jordan'], fallbackImage: 'Imagenes/Sueno-travel-4.webp' },
+        { slug: 'turquia', defaultName: 'Turquía', defaultNameEn: 'Türkiye', keys: ['turquia', 'turquía', 'turkey', 'turkiye'], fallbackImage: 'Imagenes/balloons-in-love-valley-cappadocia-flights-in-go-2026-03-18-04-25-34-utc.webp' },
+        { slug: 'grecia', defaultName: 'Grecia', defaultNameEn: 'Greece', keys: ['grecia', 'greece'], fallbackImage: 'Imagenes/santorini-greece-2026-03-24-14-11-27-utc.webp' }
+    ];
+
+    const normalizeText = (val) => (val || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+    const loadCustomDestinations = async () => {
         try {
             let checks = 0;
             while (!window.DataSource && checks < 20) {
@@ -173,91 +207,136 @@
             }
             if (!window.DataSource) return;
 
-            const travels = await window.DataSource.getItems('travel');
-            const products = await window.DataSource.getItems('cms_products');
-            const allTrips = [...(travels || []), ...(products || [])];
-
-            const activeTrips = allTrips.filter(t => {
-                const isDraft = t.is_published !== undefined ? !t.is_published : (t.isPublished !== undefined ? !t.isPublished : (t.isDraft || false));
-                const tripTitle = (t.title || t.name || '').toLowerCase().trim();
-                return !isDraft && t.status !== 'hidden' && tripTitle !== 'egipto 1' && tripTitle !== 'turquia';
+            const rawLocations = await window.DataSource.getItems('location');
+            const publishedLocations = (rawLocations || []).filter(loc => {
+                const isDraft = loc.is_published !== undefined ? !loc.is_published : (loc.isPublished !== undefined ? !loc.isPublished : (loc.isDraft || false));
+                return !isDraft && loc.status !== 'hidden';
             });
 
-            const grid = document.getElementById('inspiration-grid');
+            const lang = window.i18n && typeof window.i18n.getCurrentLang === 'function' ? window.i18n.getCurrentLang() : 'es';
+            const placesLabel = window.i18n?.t('medida.destinations.placesLabel', 'itineraries') || 'Lugares para visitar';
+            const exploreLabel = window.i18n?.t('medida.destinations.exploreCountry', 'itineraries') || 'Explorar destino';
+            const quoteLabel = window.i18n?.t('medida.destinations.quoteCountry', 'itineraries') || 'Cotizar este destino';
+            const moreLabel = window.i18n?.t('medida.destinations.morePlaces', 'itineraries') || 'más';
+            const noPlacesLabel = window.i18n?.t('medida.destinations.noPlaces', 'itineraries') || 'Consulta con nuestros especialistas por los lugares destacados de este destino.';
+
+            const grid = document.getElementById('custom-destinations-grid');
             if (!grid) return;
             grid.innerHTML = '';
 
-            if (activeTrips.length > 0) {
-                activeTrips.slice(0, 6).forEach(trip => {
-                    const imgUrl = trip.headerImageUrl || trip.header_image_url || trip.imageUrl || trip.image_url || (trip.itinerary && trip.itinerary[0]?.imageUrl) || 'https://images.unsplash.com/photo-1539650116574-8efeb43e2750?q=80&w=800';
-                    const tripFx = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_x ?? trip.coverFocusX)) ? Number(trip.cover_focus_x ?? trip.coverFocusX) : 50));
-                    const tripFy = Math.max(0, Math.min(100, Number.isFinite(Number(trip.cover_focus_y ?? trip.coverFocusY)) ? Number(trip.cover_focus_y ?? trip.coverFocusY) : 50));
-                    const tripTitle = trip.title || trip.name;
-                    const duration = Math.max(
-                        Number(trip.duration_days) || 0,
-                        Number(trip.durationDays) || 0,
-                        Array.isArray(trip.itinerary) ? trip.itinerary.length : 0
-                    ) || trip.duration || 'Consultar';
-                    let sub = trip.destinationsSummary || trip.destinations_summary || trip.subtitle || '';
-                    if (Array.isArray(sub)) sub = sub.join(', ');
-                    sub = sub.replace(/\s*\([^)]*\)/g, '');
-                    const rawPrices = Array.isArray(trip.pricing_options) ? trip.pricing_options : (Array.isArray(trip.pricingOptions) ? trip.pricingOptions : []);
-                    const validPrices = rawPrices.map(o => Number(o?.amount) || 0).filter(n => n > 0);
-                    const minPrice = validPrices.length > 0 ? Math.min(...validPrices) : 0;
-                    const fromStr = window.i18n?.t('card.fromPrice', 'itineraries') || 'Desde';
-
-                    const card = document.createElement('div');
-                    card.className = 'bg-surface border border-outline-variant/60 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group flex flex-col';
-                    card.innerHTML = `
-                        <div class="h-56 overflow-hidden relative">
-                            <img src="${imgUrl}" style="object-position: ${tripFx}% ${tripFy}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${tripTitle}">
-                            <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-primary shadow-sm flex items-center gap-1">
-                                <span class="material-symbols-outlined text-[14px]">schedule</span>
-                                ${duration} <span>${window.i18n?.t('card.days', 'itineraries') || 'días'}</span>
-                            </div>
-                            <div class="absolute bottom-3 left-4 bg-secondary/90 backdrop-blur-md text-white font-bold text-[10px] px-2.5 py-1 rounded-full shadow-md flex items-center gap-1 border border-white/20">
-                                <span class="material-symbols-outlined text-[12px]">tune</span>
-                                <span>100% Adaptable</span>
-                            </div>
-                        </div>
-                        <div class="p-6 space-y-3 flex-1 flex flex-col">
-                            <h3 class="font-display-sm text-xl font-bold text-primary">${tripTitle}</h3>
-                            <p class="text-on-surface-variant text-sm line-clamp-2 flex-1 flex items-center">
-                                <span class="material-symbols-outlined text-base mr-1 opacity-70">location_on</span>
-                                ${sub}
-                            </p>
-                            ${minPrice > 0 ? `<div class="text-sm font-extrabold text-secondary tabular-nums">${fromStr} USD $${minPrice.toLocaleString('es-CL')}</div>` : ''}
-                            <div class="pt-4 border-t border-outline-variant/30 flex justify-between items-center mt-auto">
-                                <a href="viaje.html?nombre=${window.generateSlug ? window.generateSlug(tripTitle) : encodeURIComponent(tripTitle)}" class="text-primary font-bold text-xs hover:underline flex items-center gap-1">
-                                    <span>${window.i18n?.t('card.viewProgram', 'itineraries') || 'Ver Ruta Base'}</span>
-                                    <span class="material-symbols-outlined text-sm">arrow_forward</span>
-                                </a>
-                                <button onclick="if(window.openContactModal) window.openContactModal('custom', '${tripTitle.replace(/'/g, "\\'")}')" class="bg-secondary text-white px-3.5 py-2 rounded-lg font-bold text-xs hover:bg-secondary/90 transition-all shadow-sm">
-                                    <span>${window.i18n?.t('card.adaptMedida', 'itineraries') || 'Personalizar'}</span>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                    grid.appendChild(card);
+            SIGNATURE_COUNTRIES.forEach(countryCfg => {
+                const regionDoc = publishedLocations.find(loc => {
+                    const isRegion = loc.type === 'region' || loc.type === undefined;
+                    if (!isRegion) return false;
+                    const candidates = [loc.id, loc.slug, loc.name, loc.name_en, loc.nameEn, loc.country].map(normalizeText).filter(Boolean);
+                    return candidates.some(c => countryCfg.keys.includes(c));
                 });
-            }
+
+                const regionIdNorm = regionDoc ? normalizeText(regionDoc.id) : '';
+                const matchedCities = publishedLocations.filter(loc => {
+                    if (loc.type !== 'city') return false;
+                    const pReg = normalizeText(loc.parent_region_id || loc.parentRegionId);
+                    const locCountry = normalizeText(loc.country);
+                    return (regionIdNorm && pReg === regionIdNorm) || countryCfg.keys.includes(pReg) || countryCfg.keys.includes(locCountry);
+                });
+                const matchedCityIds = new Set(matchedCities.map(c => normalizeText(c.id)));
+
+                const rawPlaces = publishedLocations.filter(loc => {
+                    if (regionDoc && loc.id === regionDoc.id) return false;
+                    if (loc.type === 'region') return false;
+                    const pReg = normalizeText(loc.parent_region_id || loc.parentRegionId);
+                    const pCity = normalizeText(loc.parent_city_id || loc.parentCityId);
+                    const locCountry = normalizeText(loc.country);
+                    return (regionIdNorm && pReg === regionIdNorm) ||
+                        countryCfg.keys.includes(pReg) ||
+                        (pCity && matchedCityIds.has(pCity)) ||
+                        countryCfg.keys.includes(locCountry);
+                });
+
+                const seenPlaceNames = new Set();
+                const uniquePlaces = [];
+                rawPlaces.forEach(place => {
+                    const pName = (lang === 'en' ? (place.name_en || place.nameEn || place.name) : place.name) || '';
+                    const key = normalizeText(pName);
+                    if (!key || seenPlaceNames.has(key)) return;
+                    seenPlaceNames.add(key);
+                    uniquePlaces.push({ id: place.id, name: pName });
+                });
+
+                const countryName = regionDoc
+                    ? ((lang === 'en' ? (regionDoc.name_en || regionDoc.nameEn || regionDoc.name) : regionDoc.name) || countryCfg.defaultName)
+                    : (lang === 'en' ? countryCfg.defaultNameEn : countryCfg.defaultName);
+
+                const countrySubtitle = regionDoc
+                    ? ((lang === 'en' ? (regionDoc.subtitle_en || regionDoc.subtitleEn || regionDoc.subtitle) : regionDoc.subtitle) || '')
+                    : '';
+
+                const imgUrl = regionDoc?.headerImageUrl || regionDoc?.header_image_url || regionDoc?.imageUrl || regionDoc?.image_url || countryCfg.fallbackImage;
+                const fx = Math.max(0, Math.min(100, Number.isFinite(Number(regionDoc?.cover_focus_x ?? regionDoc?.coverFocusX)) ? Number(regionDoc?.cover_focus_x ?? regionDoc?.coverFocusX) : 50));
+                const fy = Math.max(0, Math.min(100, Number.isFinite(Number(regionDoc?.cover_focus_y ?? regionDoc?.coverFocusY)) ? Number(regionDoc?.cover_focus_y ?? regionDoc?.coverFocusY) : 50));
+                const countryLinkId = regionDoc?.id || countryCfg.slug;
+
+                const maxVisiblePlaces = 10;
+                const visiblePlaces = uniquePlaces.slice(0, maxVisiblePlaces);
+                const remainingCount = uniquePlaces.length - visiblePlaces.length;
+
+                const placesHtml = visiblePlaces.length > 0
+                    ? `
+                        <div class="flex flex-wrap gap-2">
+                            ${visiblePlaces.map(place => `
+                                <a href="destino.html?id=${encodeURIComponent(place.id)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary/10 border border-outline-variant/50 hover:border-secondary/40 text-xs font-medium text-on-surface hover:text-secondary transition-colors">
+                                    <span class="material-symbols-outlined text-[13px] text-secondary">location_on</span>
+                                    <span>${place.name}</span>
+                                </a>
+                            `).join('')}
+                            ${remainingCount > 0 ? `
+                                <a href="destino.html?id=${encodeURIComponent(countryLinkId)}" class="inline-flex items-center px-3 py-1.5 rounded-full bg-primary/5 hover:bg-primary/10 border border-primary/20 text-xs font-bold text-primary transition-colors">
+                                    +${remainingCount} ${moreLabel}
+                                </a>
+                            ` : ''}
+                        </div>
+                    `
+                    : `<p class="text-xs text-on-surface-variant italic">${noPlacesLabel}</p>`;
+
+                const card = document.createElement('div');
+                card.className = 'bg-surface border border-outline-variant/60 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 group flex flex-col';
+                card.innerHTML = `
+                    <div class="h-56 overflow-hidden relative">
+                        <img src="${imgUrl}" style="object-position: ${fx}% ${fy}%;" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${countryName}">
+                        <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent"></div>
+                        <div class="absolute bottom-4 left-6 right-6 text-white">
+                            <h3 class="font-display-lg text-2xl md:text-3xl font-bold drop-shadow-sm">${countryName}</h3>
+                            ${countrySubtitle ? `<p class="text-xs md:text-sm text-white/85 line-clamp-1 mt-1">${countrySubtitle}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4 flex-1 flex flex-col">
+                        <div class="space-y-2.5 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-sm">pin_drop</span>
+                                <span>${placesLabel}</span>
+                            </div>
+                            ${placesHtml}
+                        </div>
+                        <div class="pt-4 border-t border-outline-variant/30 flex justify-between items-center gap-3 mt-auto">
+                            <a href="destino.html?id=${encodeURIComponent(countryLinkId)}" class="text-primary font-bold text-xs hover:underline flex items-center gap-1">
+                                <span>${exploreLabel}</span>
+                                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                            </a>
+                            <button onclick="if(window.openContactModal) window.openContactModal('custom', '${countryName.replace(/'/g, "\\'")}')" class="bg-secondary text-white px-4 py-2 rounded-lg font-bold text-xs hover:bg-secondary/90 transition-all shadow-sm">
+                                <span>${quoteLabel}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
         } catch (e) {
-            console.error('Error loading inspiration trips:', e);
+            console.error('Error loading custom destinations:', e);
         }
     };
 
-    if (!window.generateSlug) {
-        window.generateSlug = (text) => {
-            return text.toString().toLowerCase()
-                .replace(/\s+/g, '-')
-                .replace(/[^\w\-]+/g, '')
-                .replace(/\-\-+/g, '-')
-                .replace(/^-+/, '')
-                .replace(/-+$/, '');
-        };
-    }
-
-    window.addEventListener('DOMContentLoaded', loadInspirationTrips);
+    window.addEventListener('DOMContentLoaded', loadCustomDestinations);
+    window.addEventListener('languageChanged', loadCustomDestinations);
 </script>
 
 <!-- Contact Modal Integration -->

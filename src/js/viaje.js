@@ -220,7 +220,7 @@ import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './testim
                                 const addItem = (url, name = '', focusX = 50, focusY = 50) => {
                                     if (!url || typeof url !== 'string') return;
                                     const cleanUrl = url.trim();
-                                    if (!cleanUrl || itemsMap.has(cleanUrl)) return;
+                                    if (!cleanUrl || cleanUrl.includes('images.unsplash.com') || itemsMap.has(cleanUrl)) return;
                                     itemsMap.set(cleanUrl, { url: cleanUrl, name, focusX, focusY });
                                 };
                                 const addLocationPhotos = (locMatch, fallbackName = '') => {
@@ -305,7 +305,7 @@ import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './testim
                                     const arr = Array.isArray(found.galleryUrls) ? found.galleryUrls : found.galleryUrls.split('\n');
                                     urls.push(...arr.map(s => typeof s === 'string' ? s.trim() : s).filter(Boolean));
                                 }
-                                return Array.from(new Set(urls.filter(Boolean)));
+                                return Array.from(new Set(urls.filter(u => Boolean(u) && !String(u).includes('images.unsplash.com'))));
                             })(),
                             regionMaps: regionMaps,
                             // Additional attributes
@@ -873,82 +873,11 @@ import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './testim
             });
         }
 
-        const formatUSD = (amount) => {
-            const num = Number(amount);
-            if (!Number.isFinite(num) || num <= 0) return '';
-            return `USD $${num.toLocaleString('es-CL')}`;
-        };
-
-        const renderPricingOptions = (tripData) => {
+        const renderPricingOptions = () => {
             const container = document.getElementById('trip-pricing-container');
             if (!container) return;
-
-            const validOptions = Array.isArray(tripData.pricingOptions)
-                ? tripData.pricingOptions.filter(opt => opt && Number(opt.amount) > 0)
-                : [];
-
-            if (validOptions.length === 0) {
-                container.innerHTML = '';
-                container.classList.add('hidden');
-                return;
-            }
-
-            const lang = window.i18n && typeof window.i18n.getCurrentLang === 'function' ? window.i18n.getCurrentLang() : 'es';
-            const titleText = window.i18n?.t('pricing.title', 'trip') || 'Valores del Viaje';
-            const perPersonText = window.i18n?.t('pricing.perPersonNote', 'trip') || 'Valores por persona en base a habitación doble.';
-            const recommendedText = window.i18n?.t('pricing.recommended', 'trip') || 'Más Completo';
-            const flightsAssistanceText = window.i18n?.t('pricing.flightsAssistanceNote', 'trip') || 'También podemos gestionar tus pasajes aéreos internacionales según tu ciudad de salida.';
-            const hasFlightOption = validOptions.some(opt => Boolean(opt.includes_flights));
-
-            const colsClass = validOptions.length >= 3 ? 'lg:grid-cols-3' : (validOptions.length === 2 ? 'md:grid-cols-2' : 'grid-cols-1');
-
-            const cardsHtml = validOptions.map(opt => {
-                const label = (lang === 'en' && opt.label_en) ? opt.label_en : (opt.label || '');
-                const subtitle = (lang === 'en' && opt.subtitle_en) ? opt.subtitle_en : (opt.subtitle || '');
-                const formattedPrice = formatUSD(opt.amount);
-                const isFeatured = Boolean(opt.featured);
-                const includesFlights = Boolean(opt.includes_flights);
-
-                return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 md:p-5 rounded-2xl ${isFeatured ? 'bg-secondary/5 border border-secondary/40' : 'bg-surface-container-low/70 border border-outline-variant/50'}">
-                        <div class="flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isFeatured ? 'bg-secondary/15 text-secondary' : 'bg-primary/10 text-primary'}">
-                                <span class="material-symbols-outlined text-xl">${includesFlights ? 'flight_takeoff' : 'tour'}</span>
-                            </div>
-                            <div>
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h4 class="font-display-lg text-lg md:text-xl text-primary">${label}</h4>
-                                    ${isFeatured ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-secondary text-white">${recommendedText}</span>` : ''}
-                                </div>
-                                ${subtitle ? `<p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">${subtitle}</p>` : ''}
-                            </div>
-                        </div>
-                        <div class="text-2xl md:text-3xl font-extrabold text-primary tabular-nums whitespace-nowrap sm:text-right">${formattedPrice}</div>
-                    </div>
-                `;
-            }).join('');
-
-            container.innerHTML = `
-                <div class="bg-surface border border-outline-variant/60 rounded-3xl p-6 md:px-8 md:py-6 shadow-sm">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-5 mb-5 border-b border-outline-variant/40">
-                        <div class="flex items-center gap-2.5">
-                            <span class="material-symbols-outlined text-secondary text-2xl">payments</span>
-                            <h3 class="font-display-lg text-xl md:text-2xl text-primary">${titleText}</h3>
-                        </div>
-                        <p class="text-xs md:text-sm text-on-surface-variant">${perPersonText}</p>
-                    </div>
-                    <div class="grid grid-cols-1 ${colsClass} gap-4">
-                        ${cardsHtml}
-                    </div>
-                    ${!hasFlightOption ? `
-                        <div class="mt-4 pt-4 border-t border-outline-variant/40 flex items-center gap-2.5 text-xs md:text-sm text-on-surface-variant">
-                            <span class="material-symbols-outlined text-secondary text-lg shrink-0">flight_takeoff</span>
-                            <span>${flightsAssistanceText}</span>
-                        </div>
-                    ` : ''}
-                </div>
-            `;
-            container.classList.remove('hidden');
+            container.innerHTML = '';
+            container.classList.add('hidden');
         };
 
         // Render Departures & Modalities

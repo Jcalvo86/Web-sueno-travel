@@ -112,6 +112,15 @@
       "title": "Routes of Inspiration to Adapt",
       "subtitle": "Any of these base programs can be modified according to your tastes, add days or combine countries."
     },
+    "destinations": {
+      "title": "Destinations & Places to Design Your Trip",
+      "subtitle": "Explore our 4 signature destinations and the iconic places you can freely combine according to your interests and available days.",
+      "placesLabel": "Places to visit",
+      "exploreCountry": "Explore destination",
+      "quoteCountry": "Quote this destination",
+      "morePlaces": "more",
+      "noPlaces": "Ask our specialists about the highlights of this destination."
+    },
     "cta": {
       "title": "Ready to create a unique trip?",
       "subtitle": "Let's talk about your plans and we will present you with an initial proposal without obligation.",

@@ -112,6 +112,15 @@
       "title": "Rutas de Inspiración para Adaptar",
       "subtitle": "Cualquiera de estos programas base puede modificarse según tus gustos, agregar días o combinar países."
     },
+    "destinations": {
+      "title": "Destinos y Lugares para Diseñar Tu Viaje",
+      "subtitle": "Explora nuestros 4 destinos principales y los lugares icónicos que puedes combinar libremente según tus intereses y días disponibles.",
+      "placesLabel": "Lugares para visitar",
+      "exploreCountry": "Explorar destino",
+      "quoteCountry": "Cotizar este destino",
+      "morePlaces": "más",
+      "noPlaces": "Consulta con nuestros especialistas por los lugares destacados de este destino."
+    },
     "cta": {
       "title": "¿Listo para crear un viaje único?",
       "subtitle": "Conversemos sobre tus planes y te presentaremos una propuesta inicial sin compromiso.",

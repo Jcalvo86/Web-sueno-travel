@@ -77,21 +77,6 @@ class SEOManager {
             }
         };
 
-        if (Array.isArray(tripData.pricingOptions) && tripData.pricingOptions.length > 0) {
-            const validOffers = tripData.pricingOptions
-                .filter(opt => opt && Number(opt.amount) > 0)
-                .map(opt => ({
-                    "@type": "Offer",
-                    "name": opt.label || opt.label_en || "Programa de viaje",
-                    "price": Number(opt.amount),
-                    "priceCurrency": opt.currency || "USD",
-                    "availability": "https://schema.org/InStock"
-                }));
-            if (validOffers.length > 0) {
-                schema.offers = validOffers;
-            }
-        }
-
         return schema;
     }
 

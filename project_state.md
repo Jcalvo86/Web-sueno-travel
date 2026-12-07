@@ -277,5 +277,15 @@ Este archivo (`project_state.md`) sirve como el **contexto temporal y registro d
   - **Web Pública e i18n:** Se creó [src/js/testimonials-renderer.js](file:///d:/andreia/Web-sueno-travel/src/js/testimonials-renderer.js) y se conectó a [src/js/home.js](file:///d:/andreia/Web-sueno-travel/src/js/home.js) (con fallback al HTML estático) y a nuevas secciones condicionales (solo visibles si tienen testimonios asignados) en [viaje.html](file:///d:/andreia/Web-sueno-travel/viaje.html) / [src/js/viaje.js](file:///d:/andreia/Web-sueno-travel/src/js/viaje.js) y [destino.html](file:///d:/andreia/Web-sueno-travel/destino.html), con traducciones ES/EN en `locales/trip/` y `locales/destination/`.
   - **Firestore:** Se migraron los 4 testimonios iniciales a `cms_testimonials` (corrigiendo `Javiera03.jfif` y los `alt` de Javiera) y se activó `"testimonial"` en `cms_config/global`. Validado con `npm run build:css`, `npm run build --prefix controlpanel` y `node scripts/auto-translate.js`.
 
+### [2026-12-07] - Sesión Actual
+- **Ocultamiento Global de Precios en Representaciones de Viaje:**
+  - Se retiró la visualización de precios (`USD $...`, `minPrice`, `priceOverride`) de [grupos-abiertos.html](file:///d:/andreia/Web-sueno-travel/grupos-abiertos.html), [itinerarios.html](file:///d:/andreia/Web-sueno-travel/itinerarios.html), [viajes-grupales.html](file:///d:/andreia/Web-sueno-travel/viajes-grupales.html), [src/js/home.js](file:///d:/andreia/Web-sueno-travel/src/js/home.js), [src/js/viaje.js](file:///d:/andreia/Web-sueno-travel/src/js/viaje.js) (dejando `#trip-pricing-container` oculto y vacío) y de las ofertas `Offer` JSON-LD en [src/js/seo-manager.js](file:///d:/andreia/Web-sueno-travel/src/js/seo-manager.js).
+- **Rediseño de `viajes-a-medida.html` (Destinos y Lugares en lugar de Itinerarios Armados):**
+  - Se reemplazó la sección de itinerarios de inspiración (`#inspiration-grid`) por `#custom-destinations-grid`, mostrando los 4 destinos principales (**Egipto**, **Jordania**, **Turquía**, **Grecia**) obtenidos desde `location` junto a un segmento compacto de chips clicables con los lugares a visitar dentro de cada país, sin itinerarios armados ni precios.
+  - Se agregaron las claves i18n `medida.destinations` en [locales/itineraries/es.json](file:///d:/andreia/Web-sueno-travel/locales/itineraries/es.json) y [locales/itineraries/en.json](file:///d:/andreia/Web-sueno-travel/locales/itineraries/en.json). Validado con `npm run build:css`.
+- **Limpieza de Fotos Legacy en Galería "Capturando la Eternidad" (`travel` en Firestore y `src/js/viaje.js`):**
+  - Se limpiaron los campos `day.imageUrl` heredados con URLs de stock `images.unsplash.com` en Firestore (`IKEfChJ77BP3nhxRLWWt`: 6 días, `g7FCy1nO2l5ATXowzcJM`: 1 día, `xji2bkvphFWH06NdXQkw`: 1 día) para que la galería muestre únicamente las fotografías reales de los lugares del itinerario.
+  - Se agregó un filtro defensivo en `galleryItems` y `galleryUrls` dentro de [src/js/viaje.js](file:///d:/andreia/Web-sueno-travel/src/js/viaje.js) para excluir cualquier URL de `images.unsplash.com`.
+
 *(Agrega nuevas entradas aquí al finalizar tus tareas en futuras sesiones)*
 
