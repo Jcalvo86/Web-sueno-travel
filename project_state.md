@@ -287,5 +287,37 @@ Este archivo (`project_state.md`) sirve como el **contexto temporal y registro d
   - Se limpiaron los campos `day.imageUrl` heredados con URLs de stock `images.unsplash.com` en Firestore (`IKEfChJ77BP3nhxRLWWt`: 6 días, `g7FCy1nO2l5ATXowzcJM`: 1 día, `xji2bkvphFWH06NdXQkw`: 1 día) para que la galería muestre únicamente las fotografías reales de los lugares del itinerario.
   - Se agregó un filtro defensivo en `galleryItems` y `galleryUrls` dentro de [src/js/viaje.js](file:///d:/andreia/Web-sueno-travel/src/js/viaje.js) para excluir cualquier URL de `images.unsplash.com`.
 
+### [2026-12-13] - Sesión Actual
+- **Login con Firebase Auth en Control Panel (`controlpanel/` — submódulo `Jcalvo86/crm-controlpanel`, rama `SuenoTravel`) y Reglas de Firestore:**
+  - **Autenticación REST + Refresco de Token ([firebase-adapter.js](file:///d:/andreia/Web-sueno-travel/controlpanel/adapters/firebase-adapter.js)):** Se implementaron `signIn(email, password)` (`accounts:signInWithPassword`), `refreshIdToken()` (`securetoken.googleapis.com/v1/token`), `setSession`, `clearSession`, `_ensureValidToken` y `_fetchWithAuth` con envío de `Authorization: Bearer <idToken>` en todas las operaciones del Control Panel (manteniendo lectura pública anónima en la web) y reintento automático ante `401`.
+  - **Flujo de Sesión y UI ([main.jsx](file:///d:/andreia/Web-sueno-travel/controlpanel/main.jsx), [CRMControlPanel.jsx](file:///d:/andreia/Web-sueno-travel/controlpanel/CRMControlPanel.jsx), [AppHeader.jsx](file:///d:/andreia/Web-sueno-travel/controlpanel/components/AppHeader.jsx), [LoginView.jsx](file:///d:/andreia/Web-sueno-travel/controlpanel/components/LoginView.jsx)):** Se exigió `LoginView` también para `provider === 'firebase'`, se persistió la sesión en `localStorage` (`crm_session_firebase_suenotravel`), se sincronizó la renovación automática de tokens y se habilitó el botón **Cerrar Sesión** en el header.
+  - **Seguridad en Firestore ([firestore.rules](file:///d:/andreia/Web-sueno-travel/firestore.rules) y [firebase.json](file:///d:/andreia/Web-sueno-travel/firebase.json)):** Lectura pública para las colecciones de la web (`travel`, `location`, `departure`, `cms_posts`, `cms_products`, `cms_testimonials`, `cms_config`, `terms`, `design_tokens`) y escritura restringida a usuarios autenticados en la whitelist (`jcalvo86@gmail.com`). Validado con `npm run build --prefix controlpanel`.
+
+### [2026-12-15] - Sesión Actual
+- **Rediseño del Footer Global con Olas Superiores (`components/footer.html` y `Imagenes/footer-waves.webp`):**
+  - Se extrajo la franja superior de olas de la gráfica provista (`1024x64`, WebP lossless con transparencia superior) en [footer-waves.webp](file:///c:/andreia/Web-sueno-travel/Imagenes/footer-waves.webp) para asegurar una transición sin costuras hacia el fondo sólido `#bb864e`.
+  - Se actualizó [footer.html](file:///c:/andreia/Web-sueno-travel/components/footer.html) con la franja de olas superior y el bloque de información sobre fondo café `#bb864e`, ajustando textos, divisores e iconos de ubicación y correo a `#2a2118` para mantener alto contraste y preservando los atributos `data-i18n`.
+  - Se recompiló [dist/styles.css](file:///c:/andreia/Web-sueno-travel/dist/styles.css) con `npm run build:css`.
+  - Se aplicó superposición negativa superior (`-mt-[40px] sm:-mt-[52px] md:-mt-[64px]`, `relative z-20`) y altura controlada en la franja de olas de [footer.html](file:///c:/andreia/Web-sueno-travel/components/footer.html) para que la transparencia superior se funda con el fondo de la sección previa sin mostrar esquinas blancas del `body`.
+- **Reordenamiento de Secciones en el Home (`index.html`):**
+  - Se invirtió el orden de las secciones principales en [index.html](file:///c:/andreia/Web-sueno-travel/index.html) para mostrar primero los destinos/viajes (`#section-destinations`) y luego los formatos/modalidades de viaje (`#section-modalidades`).
+
+### [2026-12-16] - Sesión Actual
+- **Menú Superior de Destinos Dinámico (`global-header.js` y `conocenos.html`):**
+  - Se actualizó [global-header.js](file:///c:/andreia/Web-sueno-travel/global-header.js) para consultar la colección `location` vía `DataSource`, filtrar las regiones/países publicados (`type === 'region'`), ordenarlos por `order` / alfabéticamente y poblar dinámicamente tanto el desplegable de escritorio (`#nav-destinos-list`) como el menú móvil (`#mobile-nav-destinos-list`), manteniendo soporte bilingüe (`languageChanged`) y resaltado activo por ID/slug.
+  - Se agregaron `crm-config.js` y `controlpanel/data-source-config.js` en [conocenos.html](file:///c:/andreia/Web-sueno-travel/conocenos.html) para garantizar la carga dinámica de destinos también en esa página.
+- **Equilibrio del Bento Grid del Home (`components/destinations.html` y `src/js/home.js`):**
+  - Se reemplazaron las proporciones extremas `8 / 4` y altura fija `md:h-[1000px]` por proporciones equilibradas (`md:col-span-7` / `md:col-span-5`, `md:col-span-6` o `md:col-span-4` según la cantidad de viajes mediante `getBentoSpans`) con altura consistente `h-[380px] md:h-[420px]` en [destinations.html](file:///c:/andreia/Web-sueno-travel/components/destinations.html) y [home.js](file:///c:/andreia/Web-sueno-travel/src/js/home.js).
+  - Se recompiló [dist/styles.css](file:///c:/andreia/Web-sueno-travel/dist/styles.css) con `npm run build:css`.
+- **Reordenamiento de Secciones en Destinos (`destino.html`):**
+  - Se movió la sección de itinerarios (`#itineraries-section`) y su enlace en el índice lateral (`#toc-link-itineraries`) antes de la sección de lugares a visitar (`#explore-section` / `#toc-link-explore`).
+- **Paginador en "Qué Visitar" (`destino.html`, `locales/destination/`):**
+  - Se agregó paginación (`EXPLORE_PAGE_SIZE = 6`, controles `#explore-pagination` con Anterior, números de página, Siguiente y resumen `"Página X de Y"`) integrada con los filtros de `#explore-filter-container` y traducciones ES/EN en [es.json](file:///c:/andreia/Web-sueno-travel/locales/destination/es.json) y [en.json](file:///c:/andreia/Web-sueno-travel/locales/destination/en.json).
+  - Se recompiló [dist/styles.css](file:///c:/andreia/Web-sueno-travel/dist/styles.css) con `npm run build:css`.
+- **Recomendaciones vinculables a Bitácoras (`controlpanel/` y `src/js/articulo.js`):**
+  - Se agregó el campo `blog_post_ids` (`blogPostIds`) en [formDefaults.js](file:///c:/andreia/Web-sueno-travel/controlpanel/utils/formDefaults.js), [buildPayload.js](file:///c:/andreia/Web-sueno-travel/controlpanel/utils/buildPayload.js), [CRMControlPanel.jsx](file:///c:/andreia/Web-sueno-travel/controlpanel/CRMControlPanel.jsx), [ItemsTable.jsx](file:///c:/andreia/Web-sueno-travel/controlpanel/components/ItemsTable.jsx) y el selector de chips *"Bitácoras donde aparece"* en [TestimonialFormEditor.jsx](file:///c:/andreia/Web-sueno-travel/controlpanel/editors/TestimonialFormEditor.jsx).
+  - En [articulo.js](file:///c:/andreia/Web-sueno-travel/src/js/articulo.js) se consultan los testimonios publicados filtrando por `blog_post_ids` y se renderizan en `#passenger-comments-grid` manteniendo el formato de comentario de la bitácora (texto + una sola imagen, usando la primera fotografía del testimonio).
+  - Validado con `npm run build:css` y `npm --prefix controlpanel run build`.
+
 *(Agrega nuevas entradas aquí al finalizar tus tareas en futuras sesiones)*
 

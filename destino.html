@@ -86,11 +86,11 @@
                     <a href="#sec-map" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
                         <span class="material-symbols-outlined text-base">map</span> <span data-i18n="sidebar.map">Ubicación y Mapa</span>
                     </a>
-                    <a id="toc-link-explore" href="#explore-section" class="toc-link hidden flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
-                        <span class="material-symbols-outlined text-base">explore</span> <span data-i18n="sidebar.explore">Qué Visitar</span>
-                    </a>
                     <a id="toc-link-itineraries" href="#itineraries-section" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
                         <span class="material-symbols-outlined text-base">route</span> <span data-i18n="sidebar.itineraries">Itinerarios</span>
+                    </a>
+                    <a id="toc-link-explore" href="#explore-section" class="toc-link hidden flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
+                        <span class="material-symbols-outlined text-base">explore</span> <span data-i18n="sidebar.explore">Qué Visitar</span>
                     </a>
                     <a id="toc-link-testimonials" href="#testimonials-section" class="toc-link hidden flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors">
                         <span class="material-symbols-outlined text-base">format_quote</span> <span data-i18n="sidebar.testimonials">Testimonios</span>
@@ -162,7 +162,17 @@
                 </div>
             </div>
             
-            <!-- 3. Unified Explore Section -->
+            <!-- 3. Suggested Itineraries Section -->
+            <div id="itineraries-section" class="border-t border-outline-variant/60 pt-16 scroll-mt-28">
+                <h2 class="font-display-lg text-3xl md:text-4xl font-bold text-primary text-center mb-4" data-i18n="itineraries.title">Itinerarios en este Destino</h2>
+                <p class="text-on-surface-variant text-center max-w-xl mx-auto mb-12" data-i18n="itineraries.subtitle">Programas exclusivos diseñados por Sueño Travel para ofrecerte una inmersión completa y de alto estándar.</p>
+                
+                <div id="itineraries-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Dynamic itinerary cards go here -->
+                </div>
+            </div>
+
+            <!-- 4. Unified Explore Section -->
             <div id="explore-section" class="border-t border-outline-variant/60 pt-16 hidden scroll-mt-28">
                 <h2 class="font-display-lg text-3xl md:text-4xl font-bold text-primary text-center mb-4" data-i18n="explore.title">Qué Visitar</h2>
                 <p class="text-on-surface-variant text-center max-w-xl mx-auto mb-6" data-i18n="explore.subtitle">Descubre todas las ciudades, áreas geográficas y atractivos de este destino.</p>
@@ -173,16 +183,7 @@
                 <div id="explore-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     <!-- Dynamic unified cards go here -->
                 </div>
-            </div>
-
-            <!-- 5. Suggested Itineraries Section -->
-            <div id="itineraries-section" class="border-t border-outline-variant/60 pt-16 scroll-mt-28">
-                <h2 class="font-display-lg text-3xl md:text-4xl font-bold text-primary text-center mb-4" data-i18n="itineraries.title">Itinerarios en este Destino</h2>
-                <p class="text-on-surface-variant text-center max-w-xl mx-auto mb-12" data-i18n="itineraries.subtitle">Programas exclusivos diseñados por Sueño Travel para ofrecerte una inmersión completa y de alto estándar.</p>
-                
-                <div id="itineraries-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <!-- Dynamic itinerary cards go here -->
-                </div>
+                <nav id="explore-pagination" class="mt-10 flex flex-col items-center gap-3 hidden" aria-label="Paginación de lugares"></nav>
             </div>
 
             <!-- 6. Conditional Testimonials Section -->
@@ -292,6 +293,143 @@
         });
     };
 
+    const EXPLORE_PAGE_SIZE = 6;
+    let currentExploreFilter = 'all';
+    let currentExplorePage = 1;
+
+    const cardMatchesExploreFilter = (card, filterVal) => {
+        const cardType = card.getAttribute('data-type');
+        if (filterVal === 'all') return true;
+        if (filterVal === 'type:city') return cardType === 'city';
+        if (filterVal === 'type:attraction') return cardType === 'attraction';
+        if (filterVal.startsWith('city:')) {
+            const targetCityId = filterVal.substring(5);
+            const cardCityId = (card.getAttribute('data-city-id') || '').toLowerCase();
+            const cardId = (card.getAttribute('data-id') || '').toLowerCase();
+            return cardCityId === targetCityId || cardId === targetCityId;
+        }
+        if (filterVal.startsWith('cat:')) {
+            const targetCat = filterVal.substring(4);
+            const cardCats = card.getAttribute('data-categories') || '';
+            return cardCats.includes(targetCat);
+        }
+        return true;
+    };
+
+    const renderExplorePagination = (totalPages) => {
+        const nav = document.getElementById('explore-pagination');
+        if (!nav) return;
+
+        if (totalPages <= 1) {
+            nav.innerHTML = '';
+            nav.classList.add('hidden');
+            return;
+        }
+
+        const ariaLabel = window.i18n?.t('explore.pagination.ariaLabel', 'destination') || 'Paginación de lugares';
+        const prevLabel = window.i18n?.t('explore.pagination.prev', 'destination') || 'Anterior';
+        const nextLabel = window.i18n?.t('explore.pagination.next', 'destination') || 'Siguiente';
+        const pageOfTpl = window.i18n?.t('explore.pagination.pageOf', 'destination') || 'Página {current} de {total}';
+        const pageOfText = pageOfTpl
+            .replace('{current}', String(currentExplorePage))
+            .replace('{total}', String(totalPages));
+
+        nav.setAttribute('aria-label', ariaLabel);
+        nav.innerHTML = '';
+        nav.classList.remove('hidden');
+
+        const controls = document.createElement('div');
+        controls.className = 'flex flex-wrap items-center justify-center gap-2';
+
+        const createPageBtn = ({ label, targetPage, disabled = false, active = false, icon = null, iconPos = 'left' }) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = disabled;
+
+            if (active) {
+                btn.className = 'min-w-[40px] h-10 px-3.5 rounded-full text-xs font-bold bg-primary text-white border border-primary shadow-sm transition-all cursor-default';
+                btn.setAttribute('aria-current', 'page');
+            } else if (disabled) {
+                btn.className = 'min-w-[40px] h-10 px-3.5 rounded-full text-xs font-semibold bg-white text-on-surface-variant/40 border border-outline-variant/40 cursor-not-allowed flex items-center gap-1';
+            } else {
+                btn.className = 'min-w-[40px] h-10 px-3.5 rounded-full text-xs font-semibold bg-white text-on-surface-variant border border-outline-variant/60 hover:border-primary hover:text-primary transition-all cursor-pointer shadow-sm flex items-center gap-1';
+            }
+
+            if (icon && iconPos === 'left') {
+                btn.innerHTML = `<span class="material-symbols-outlined text-base">${icon}</span><span>${label}</span>`;
+            } else if (icon && iconPos === 'right') {
+                btn.innerHTML = `<span>${label}</span><span class="material-symbols-outlined text-base">${icon}</span>`;
+            } else {
+                btn.textContent = label;
+            }
+
+            if (!disabled && !active) {
+                btn.addEventListener('click', () => {
+                    currentExplorePage = targetPage;
+                    applyExplorePagination(true);
+                });
+            }
+            return btn;
+        };
+
+        controls.appendChild(createPageBtn({
+            label: prevLabel,
+            targetPage: Math.max(1, currentExplorePage - 1),
+            disabled: currentExplorePage <= 1,
+            icon: 'chevron_left',
+            iconPos: 'left'
+        }));
+
+        for (let p = 1; p <= totalPages; p++) {
+            controls.appendChild(createPageBtn({
+                label: String(p),
+                targetPage: p,
+                active: p === currentExplorePage
+            }));
+        }
+
+        controls.appendChild(createPageBtn({
+            label: nextLabel,
+            targetPage: Math.min(totalPages, currentExplorePage + 1),
+            disabled: currentExplorePage >= totalPages,
+            icon: 'chevron_right',
+            iconPos: 'right'
+        }));
+
+        const summary = document.createElement('p');
+        summary.className = 'text-xs font-medium text-on-surface-variant';
+        summary.textContent = pageOfText;
+
+        nav.appendChild(controls);
+        nav.appendChild(summary);
+    };
+
+    const applyExplorePagination = (shouldScroll = false) => {
+        const allCards = Array.from(document.querySelectorAll('#explore-grid .explore-card'));
+        const matchingCards = allCards.filter(card => cardMatchesExploreFilter(card, currentExploreFilter));
+
+        const totalPages = Math.max(1, Math.ceil(matchingCards.length / EXPLORE_PAGE_SIZE));
+        if (currentExplorePage > totalPages) currentExplorePage = totalPages;
+        if (currentExplorePage < 1) currentExplorePage = 1;
+
+        const startIdx = (currentExplorePage - 1) * EXPLORE_PAGE_SIZE;
+        const endIdx = startIdx + EXPLORE_PAGE_SIZE;
+        const visibleSet = new Set(matchingCards.slice(startIdx, endIdx));
+
+        allCards.forEach(card => {
+            card.style.display = visibleSet.has(card) ? 'flex' : 'none';
+        });
+
+        renderExplorePagination(totalPages);
+
+        if (shouldScroll) {
+            const exploreSec = document.getElementById('explore-section');
+            if (exploreSec) {
+                exploreSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+    };
+
     window.filterExplore = (filterVal) => {
         // Active tab styling
         document.querySelectorAll('.explore-filter-tab').forEach(tab => {
@@ -301,36 +439,10 @@
                 tab.className = 'explore-filter-tab bg-white text-on-surface-variant border border-outline-variant/60 hover:border-primary px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer shadow-sm hover:scale-105';
             }
         });
-        
-        // Show/hide cards
-        document.querySelectorAll('.explore-card').forEach(card => {
-            const cardType = card.getAttribute('data-type');
-            if (filterVal === 'all') {
-                card.style.display = 'flex';
-            } else if (filterVal === 'type:city') {
-                card.style.display = cardType === 'city' ? 'flex' : 'none';
-            } else if (filterVal === 'type:attraction') {
-                card.style.display = cardType === 'attraction' ? 'flex' : 'none';
-            } else if (filterVal.startsWith('city:')) {
-                const targetCityId = filterVal.substring(5);
-                const cardCityId = (card.getAttribute('data-city-id') || '').toLowerCase();
-                const cardId = (card.getAttribute('data-id') || '').toLowerCase();
-                // Show if it is the city card itself OR an attraction card that belongs to that city
-                if (cardCityId === targetCityId || cardId === targetCityId) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            } else if (filterVal.startsWith('cat:')) {
-                const targetCat = filterVal.substring(4);
-                const cardCats = card.getAttribute('data-categories') || '';
-                if (cardCats.includes(targetCat)) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            }
-        });
+
+        currentExploreFilter = filterVal;
+        currentExplorePage = 1;
+        applyExplorePagination(false);
     };
 
     const loadDestinationData = async () => {
@@ -617,9 +729,18 @@
                     `;
                     exploreGrid.appendChild(card);
                 });
+
+                currentExploreFilter = 'all';
+                currentExplorePage = 1;
+                applyExplorePagination(false);
             } else {
                 exploreSection.classList.add('hidden');
                 if (tocExplore) tocExplore.classList.add('hidden');
+                const nav = document.getElementById('explore-pagination');
+                if (nav) {
+                    nav.innerHTML = '';
+                    nav.classList.add('hidden');
+                }
             }
         }
 
@@ -628,8 +749,9 @@
             const sections = [
                 document.getElementById('sec-overview'),
                 document.getElementById('sec-map'),
+                document.getElementById('itineraries-section'),
                 document.getElementById('explore-section'),
-                document.getElementById('itineraries-section')
+                document.getElementById('testimonials-section')
             ];
             
             let currentSecId = 'sec-overview';

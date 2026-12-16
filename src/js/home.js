@@ -501,6 +501,33 @@ export async function fetchActiveTrips() {
     return trips.filter(t => !t.isDraft);
 }
 
+export function getBentoSpans(total) {
+    if (total <= 1) return ['md:col-span-12'];
+    if (total === 2) return ['md:col-span-6', 'md:col-span-6'];
+    if (total === 3) return ['md:col-span-4', 'md:col-span-4', 'md:col-span-4'];
+
+    const spans = [];
+    const hasOddTrailingTrio = total % 2 === 1;
+    const pairCount = hasOddTrailingTrio ? total - 3 : total;
+
+    for (let i = 0; i < pairCount; i++) {
+        const pairIdx = Math.floor(i / 2);
+        const isFirstInPair = i % 2 === 0;
+        const flip = pairIdx % 2 === 1;
+        if (!flip) {
+            spans.push(isFirstInPair ? 'md:col-span-7' : 'md:col-span-5');
+        } else {
+            spans.push(isFirstInPair ? 'md:col-span-5' : 'md:col-span-7');
+        }
+    }
+
+    if (hasOddTrailingTrio) {
+        spans.push('md:col-span-4', 'md:col-span-4', 'md:col-span-4');
+    }
+
+    return spans;
+}
+
 export function renderTripCards(trips) {
     const grid = document.getElementById('destinations-grid');
     const template = document.getElementById('trip-card-template');
@@ -508,11 +535,11 @@ export function renderTripCards(trips) {
     if (!grid || !template) return;
 
     grid.innerHTML = '';
-    const spans = ['md:col-span-8', 'md:col-span-4', 'md:col-span-4', 'md:col-span-8'];
+    const spans = getBentoSpans(trips.length);
 
     trips.forEach((trip, idx) => {
-        const spanClass = spans[idx % 4];
-        const isWide = (spanClass === 'md:col-span-8');
+        const spanClass = spans[idx] || 'md:col-span-6';
+        const isWide = (spanClass === 'md:col-span-7' || spanClass === 'md:col-span-12');
         const lowerTitle = trip.title.toLowerCase();
 
         let bgImg = trip.imgUrl;
@@ -550,7 +577,7 @@ export function renderTripCards(trips) {
         
         const cardDiv = node.querySelector('.trip-card-container');
         if (cardDiv) {
-            cardDiv.className = `${spanClass} h-[380px] md:h-full group relative overflow-hidden rounded-3xl ambient-glow trip-card-container`;
+            cardDiv.className = `${spanClass} h-[380px] md:h-[420px] group relative overflow-hidden rounded-3xl ambient-glow trip-card-container`;
         }
         
         const bgDiv = node.querySelector('.trip-card-bg');
@@ -586,7 +613,7 @@ export function renderTripCards(trips) {
         
         const bottomContainer = node.querySelector('.trip-bottom-container');
         if (bottomContainer) {
-            bottomContainer.className = `trip-bottom-container absolute bottom-0 left-0 p-8 ${isWide ? 'w-full flex justify-between items-end' : ''}`;
+            bottomContainer.className = `trip-bottom-container absolute bottom-0 left-0 p-8 ${isWide ? 'w-full flex justify-between items-end gap-4' : ''}`;
         }
 
         grid.appendChild(node);

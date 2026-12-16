@@ -46,6 +46,12 @@
       "attrDesc": "Discover this remarkable cultural and historical landmark.",
       "viewCity": "View City or Area",
       "viewAttraction": "View Attraction"
+    },
+    "pagination": {
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {current} of {total}",
+      "ariaLabel": "Places pagination"
     }
   },
   "itineraries": {

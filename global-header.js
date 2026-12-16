@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span data-i18n="destinos" data-i18n-ns="header">Destinos</span>
                     <span class="material-symbols-outlined text-sm transition-transform nav-dropdown-icon">expand_more</span>
                 </button>
-                <div class="nav-dropdown-menu absolute left-1/2 -translate-x-1/2 top-full mt-2 w-48 rounded-xl bg-white shadow-lg border border-outline-variant/10 z-50 py-2">
+                <div id="nav-destinos-list" class="nav-dropdown-menu absolute left-1/2 -translate-x-1/2 top-full mt-2 w-48 rounded-xl bg-white shadow-lg border border-outline-variant/10 z-50 py-2">
                     <a id="nav-egipto" class="block px-4 py-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:bg-primary/5 hover:text-primary transition-colors" href="destino.html?id=egipto" data-i18n="egipto" data-i18n-ns="header">Egipto</a>
                     <a id="nav-jordania" class="block px-4 py-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:bg-primary/5 hover:text-primary transition-colors" href="destino.html?id=jordania" data-i18n="jordania" data-i18n-ns="header">Jordania</a>
                     <a id="nav-grecia" class="block px-4 py-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:bg-primary/5 hover:text-primary transition-colors" href="destino.html?id=grecia" data-i18n="grecia" data-i18n-ns="header">Grecia</a>
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <a id="mobile-nav-itinerarios" class="font-label-md text-sm uppercase tracking-wider text-on-surface-variant/75 hover:text-primary pb-1" href="itinerarios.html" data-i18n="todosItinerarios" data-i18n-ns="header">Todos los Itinerarios</a>
                 </div>
                 <span class="font-label-sm text-xs uppercase tracking-wider text-on-surface-variant/60 font-semibold" data-i18n="destinos" data-i18n-ns="header">Destinos</span>
-                <div class="flex flex-col gap-3 pl-3 border-l-2 border-outline-variant/10">
+                <div id="mobile-nav-destinos-list" class="flex flex-col gap-3 pl-3 border-l-2 border-outline-variant/10">
                     <a id="mobile-nav-egipto" class="font-label-md text-base uppercase tracking-wider text-on-surface-variant hover:text-primary pb-1" href="destino.html?id=egipto" data-i18n="egipto" data-i18n-ns="header">Egipto</a>
                     <a id="mobile-nav-jordania" class="font-label-md text-base uppercase tracking-wider text-on-surface-variant hover:text-primary pb-1" href="destino.html?id=jordania" data-i18n="jordania" data-i18n-ns="header">Jordania</a>
                     <a id="mobile-nav-grecia" class="font-label-md text-base uppercase tracking-wider text-on-surface-variant hover:text-primary pb-1" href="destino.html?id=grecia" data-i18n="grecia" data-i18n-ns="header">Grecia</a>
@@ -145,15 +145,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Active link highlight ──────────────────────────────────────────────────
     const params = new URLSearchParams(window.location.search);
     const destId = params.get('id');
-    if (destId) {
+
+    const highlightActiveDestination = () => {
+        if (!destId) return;
         const idLower = destId.toLowerCase();
-        const activeLink = document.getElementById(`nav-${idLower}`);
-        const mobileActiveLink = document.getElementById(`mobile-nav-${idLower}`);
-        
+        const desktopList = document.getElementById('nav-destinos-list');
+        const mobileList = document.getElementById('mobile-nav-destinos-list');
+
+        const findMatch = (container, prefix) => {
+            if (!container) return document.getElementById(`${prefix}${idLower}`);
+            return Array.from(container.querySelectorAll('a')).find(a => {
+                const dId = (a.getAttribute('data-dest-id') || '').toLowerCase();
+                const dSlug = (a.getAttribute('data-dest-slug') || '').toLowerCase();
+                return dId === idLower || dSlug === idLower || a.id.toLowerCase() === `${prefix}${idLower}`;
+            });
+        };
+
+        const activeLink = findMatch(desktopList, 'nav-');
+        const mobileActiveLink = findMatch(mobileList, 'mobile-nav-');
+
         if (activeLink) {
             activeLink.classList.remove('text-on-surface-variant');
             activeLink.classList.add('text-primary', 'font-bold');
-            
+
             if (destinosBtn) {
                 destinosBtn.classList.remove('text-on-surface-variant');
                 destinosBtn.classList.add('text-primary', 'font-bold', 'border-b-2', 'border-secondary', 'pb-1');
@@ -163,6 +177,10 @@ document.addEventListener('DOMContentLoaded', () => {
             mobileActiveLink.classList.remove('text-on-surface-variant');
             mobileActiveLink.classList.add('text-secondary', 'font-bold');
         }
+    };
+
+    if (destId) {
+        highlightActiveDestination();
     } else {
         const pathname = window.location.pathname;
         if (pathname.includes('viajes-grupales.html')) {
@@ -326,6 +344,106 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('scroll', handleScroll);
         handleScroll(); // Check initial scroll position
     }
+
+    // ── Dynamic Destinations Dropdown ────────────────────────────────────────
+    let loadedDestinations = null;
+
+    const normalizeSlug = (str) => String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
+    const escapeAttr = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+    const renderDynamicDestinations = () => {
+        if (!Array.isArray(loadedDestinations) || loadedDestinations.length === 0) return;
+
+        const desktopList = document.getElementById('nav-destinos-list');
+        const mobileList = document.getElementById('mobile-nav-destinos-list');
+        const lang = window.i18n && typeof window.i18n.getCurrentLang === 'function'
+            ? window.i18n.getCurrentLang()
+            : 'es';
+
+        const buildItem = (loc, isMobile) => {
+            const slug = normalizeSlug(loc.slug || loc.name || loc.id);
+            const i18nLabel = window.i18n && typeof window.i18n.t === 'function'
+                ? window.i18n.t(slug, 'header')
+                : null;
+            const label = lang === 'en'
+                ? (loc.name_en || loc.nameEn || i18nLabel || loc.name || loc.id)
+                : (loc.name || loc.name_en || loc.nameEn || loc.id);
+
+            const idAttr = isMobile ? `mobile-nav-${slug}` : `nav-${slug}`;
+            const cls = isMobile
+                ? 'font-label-md text-base uppercase tracking-wider text-on-surface-variant hover:text-primary pb-1'
+                : 'block px-4 py-2 font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:bg-primary/5 hover:text-primary transition-colors whitespace-nowrap';
+
+            return `<a id="${escapeAttr(idAttr)}" data-dest-id="${escapeAttr(loc.id)}" data-dest-slug="${escapeAttr(slug)}" class="${cls}" href="destino.html?id=${encodeURIComponent(loc.id)}">${escapeAttr(label)}</a>`;
+        };
+
+        if (desktopList) {
+            desktopList.innerHTML = loadedDestinations.map(loc => buildItem(loc, false)).join('');
+        }
+        if (mobileList) {
+            mobileList.innerHTML = loadedDestinations.map(loc => buildItem(loc, true)).join('');
+        }
+
+        highlightActiveDestination();
+    };
+
+    const loadDynamicDestinations = async () => {
+        let checks = 0;
+        while (!window.DataSource && checks < 20) {
+            await new Promise(r => setTimeout(r, 100));
+            checks++;
+        }
+        if (!window.DataSource || typeof window.DataSource.getItems !== 'function') return;
+
+        try {
+            const rawLocations = await window.DataSource.getItems('location');
+            if (!Array.isArray(rawLocations) || rawLocations.length === 0) return;
+
+            const regions = rawLocations.filter(loc => {
+                const isRegion = loc.type === 'region' || loc.type === undefined;
+                if (!isRegion) return false;
+                const isDraft = loc.is_published !== undefined
+                    ? !loc.is_published
+                    : (loc.isPublished !== undefined ? !loc.isPublished : (loc.isDraft || false));
+                return !isDraft && loc.status !== 'hidden';
+            });
+
+            if (regions.length === 0) return;
+
+            const seen = new Set();
+            const uniqueRegions = [];
+            regions.forEach(loc => {
+                const key = normalizeSlug(loc.name || loc.slug || loc.id);
+                if (!key || seen.has(key)) return;
+                seen.add(key);
+                uniqueRegions.push(loc);
+            });
+
+            uniqueRegions.sort((a, b) => {
+                const ordA = Number.isFinite(Number(a.order)) ? Number(a.order) : Infinity;
+                const ordB = Number.isFinite(Number(b.order)) ? Number(b.order) : Infinity;
+                if (ordA !== ordB) return ordA - ordB;
+                return String(a.name || a.id).localeCompare(String(b.name || b.id), 'es');
+            });
+
+            loadedDestinations = uniqueRegions;
+            renderDynamicDestinations();
+        } catch (err) {
+            console.warn('No se pudieron cargar destinos dinámicos en el menú:', err);
+        }
+    };
+
+    window.addEventListener('languageChanged', renderDynamicDestinations);
+    loadDynamicDestinations();
 });
 
 // Modal Global Logic

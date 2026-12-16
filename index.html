@@ -86,8 +86,8 @@
             </div>
         </section>
 
-        <div id="section-modalidades"></div>
         <div id="section-destinations"></div>
+        <div id="section-modalidades"></div>
         <div id="section-testimonials"></div>
         <div id="section-que-visitar"></div>
         <div id="section-about-us"></div>
@@ -119,8 +119,8 @@
         document.addEventListener('DOMContentLoaded', async () => {
             // Cargamos todas las secciones en paralelo
             await Promise.all([
-                loadSection('section-modalidades', 'components/modalidades-viaje.html'),
                 loadSection('section-destinations', 'components/destinations.html'),
+                loadSection('section-modalidades', 'components/modalidades-viaje.html'),
                 loadSection('section-testimonials', 'components/testimonials.html'),
                 loadSection('section-que-visitar', 'components/que-visitar.html'),
                 loadSection('section-about-us', 'components/about-us.html'),

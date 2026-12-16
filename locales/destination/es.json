@@ -46,6 +46,12 @@
       "attrDesc": "Descubre este increíble punto de interés histórico y cultural.",
       "viewCity": "Ver Ciudad o Área",
       "viewAttraction": "Ver Atracción"
+    },
+    "pagination": {
+      "prev": "Anterior",
+      "next": "Siguiente",
+      "pageOf": "Página {current} de {total}",
+      "ariaLabel": "Paginación de lugares"
     }
   },
   "itineraries": {

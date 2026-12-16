@@ -1,4 +1,5 @@
 import SEOManager from './seo-manager.js';
+import { fetchPublishedTestimonials } from './testimonials-renderer.js';
 
 const escapeHtml = (str = '') =>
     String(str)
@@ -154,32 +155,82 @@ export const loadArticleData = async () => {
             }
         }
 
-        // Comentarios de los pasajeros
+        // Comentarios de los pasajeros + Recomendaciones vinculadas a esta Bitácora
         const rawComments = Array.isArray(article.passenger_comments)
             ? article.passenger_comments
             : (Array.isArray(article.passengerComments) ? article.passengerComments : []);
-        const validComments = rawComments.filter(c => c && ((c.author || '').trim() || (c.text || '').trim()));
+        const validComments = rawComments
+            .filter(c => c && ((c.author || '').trim() || (c.text || '').trim()))
+            .map(c => ({
+                author: c.author || 'Viajero Sueño Travel',
+                origin: c.origin || '',
+                text: c.text || '',
+                photoUrl: '',
+                photoAlt: ''
+            }));
+
+        let linkedTestimonials = [];
+        try {
+            const allTestimonials = await fetchPublishedTestimonials();
+            const isEn = window.i18n?.getCurrentLang?.() === 'en';
+            const articleKeys = new Set([article.id, article.slug].filter(Boolean));
+            linkedTestimonials = (allTestimonials || [])
+                .filter(t => {
+                    const ids = Array.isArray(t.blog_post_ids)
+                        ? t.blog_post_ids
+                        : (Array.isArray(t.blogPostIds) ? t.blogPostIds : []);
+                    return ids.some(id => articleKeys.has(id));
+                })
+                .map(t => {
+                    const firstPhoto = Array.isArray(t.photos)
+                        ? t.photos.find(p => p && (p.url || '').trim())
+                        : null;
+                    const author = (isEn && t.title_en ? t.title_en : t.title) || 'Viajero Sueño Travel';
+                    return {
+                        author,
+                        origin: (isEn && t.location_en ? t.location_en : t.location) || '',
+                        text: (isEn && t.text_en ? t.text_en : t.text) || '',
+                        photoUrl: firstPhoto ? firstPhoto.url.trim() : '',
+                        photoAlt: (firstPhoto && (firstPhoto.alt || '').trim()) || author
+                    };
+                })
+                .filter(c => (c.author || '').trim() || (c.text || '').trim());
+        } catch (err) {
+            console.warn('No se pudieron cargar recomendaciones vinculadas a la bitácora:', err);
+        }
+
+        const combinedComments = [...validComments, ...linkedTestimonials];
         const commentsSection = document.getElementById('passenger-comments-section');
         const commentsGrid = document.getElementById('passenger-comments-grid');
-        if (commentsSection && commentsGrid && validComments.length > 0) {
-            commentsGrid.innerHTML = validComments.map(c => {
+        if (commentsSection && commentsGrid && combinedComments.length > 0) {
+            commentsGrid.innerHTML = combinedComments.map(c => {
                 const author = escapeHtml(c.author || 'Viajero Sueño Travel');
                 const origin = escapeHtml(c.origin || '');
                 const text = escapeHtml(c.text || '').replace(/\n/g, '<br>');
                 const initials = escapeHtml(getInitials(c.author || 'ST'));
+                const photoHtml = c.photoUrl
+                    ? `
+                        <div class="aspect-[16/10] w-full overflow-hidden bg-surface-container-low">
+                            <img src="${escapeHtml(c.photoUrl)}" alt="${escapeHtml(c.photoAlt || author)}" class="w-full h-full object-cover" loading="lazy">
+                        </div>
+                    `
+                    : '';
                 return `
-                    <blockquote class="bg-surface border border-outline-variant/40 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col justify-between gap-5 relative">
-                        <span class="material-symbols-outlined text-3xl text-secondary/30 select-none">format_quote</span>
-                        <p class="text-on-surface-variant text-sm md:text-base leading-relaxed italic">"${text}"</p>
-                        <footer class="flex items-center gap-3 pt-4 border-t border-outline-variant/20">
-                            <div class="w-10 h-10 rounded-full bg-secondary/15 text-secondary font-bold text-xs flex items-center justify-center shrink-0 border border-secondary/20">
-                                ${initials}
-                            </div>
-                            <div>
-                                <p class="font-bold text-primary text-sm">${author}</p>
-                                ${origin ? `<p class="text-xs text-on-surface-variant/80">${origin}</p>` : ''}
-                            </div>
-                        </footer>
+                    <blockquote class="bg-surface border border-outline-variant/40 rounded-3xl overflow-hidden shadow-sm flex flex-col justify-between relative">
+                        ${photoHtml}
+                        <div class="p-6 md:p-8 flex flex-col justify-between gap-5 flex-1">
+                            <span class="material-symbols-outlined text-3xl text-secondary/30 select-none">format_quote</span>
+                            <p class="text-on-surface-variant text-sm md:text-base leading-relaxed italic">"${text}"</p>
+                            <footer class="flex items-center gap-3 pt-4 border-t border-outline-variant/20">
+                                <div class="w-10 h-10 rounded-full bg-secondary/15 text-secondary font-bold text-xs flex items-center justify-center shrink-0 border border-secondary/20">
+                                    ${initials}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-primary text-sm">${author}</p>
+                                    ${origin ? `<p class="text-xs text-on-surface-variant/80">${origin}</p>` : ''}
+                                </div>
+                            </footer>
+                        </div>
                     </blockquote>
                 `;
             }).join('');
