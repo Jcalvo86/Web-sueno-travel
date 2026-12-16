@@ -318,6 +318,8 @@ Este archivo (`project_state.md`) sirve como el **contexto temporal y registro d
   - Se agregó el campo `blog_post_ids` (`blogPostIds`) en [formDefaults.js](file:///c:/andreia/Web-sueno-travel/controlpanel/utils/formDefaults.js), [buildPayload.js](file:///c:/andreia/Web-sueno-travel/controlpanel/utils/buildPayload.js), [CRMControlPanel.jsx](file:///c:/andreia/Web-sueno-travel/controlpanel/CRMControlPanel.jsx), [ItemsTable.jsx](file:///c:/andreia/Web-sueno-travel/controlpanel/components/ItemsTable.jsx) y el selector de chips *"Bitácoras donde aparece"* en [TestimonialFormEditor.jsx](file:///c:/andreia/Web-sueno-travel/controlpanel/editors/TestimonialFormEditor.jsx).
   - En [articulo.js](file:///c:/andreia/Web-sueno-travel/src/js/articulo.js) se consultan los testimonios publicados filtrando por `blog_post_ids` y se renderizan en `#passenger-comments-grid` manteniendo el formato de comentario de la bitácora (texto + una sola imagen, usando la primera fotografía del testimonio).
   - Validado con `npm run build:css` y `npm --prefix controlpanel run build`.
+- **Reordenamiento de Secciones en Viajes (`viaje.html` y `src/js/viaje.js`):**
+  - Se reorganizó el orden completo en [viaje.html](file:///c:/andreia/Web-sueno-travel/viaje.html) (contenido e índice lateral `#viaje-index-nav`) y en `setupScrollSpy` de [viaje.js](file:///c:/andreia/Web-sueno-travel/src/js/viaje.js) a: **Nuestra Ruta → Itinerario → Modalidades/Salidas → Servicios → Resumen/Cobertura → Testimonios (condicional) → Galería**.
 
 *(Agrega nuevas entradas aquí al finalizar tus tareas en futuras sesiones)*
 

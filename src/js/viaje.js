@@ -1124,12 +1124,12 @@ import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './testim
             const links = document.querySelectorAll('#viaje-index-nav a');
             const sections = [
                 document.getElementById('section-overview'),
-                document.getElementById('section-departures'),
                 document.getElementById('section-itinerary'),
-                document.getElementById('section-gallery'),
+                document.getElementById('section-departures'),
                 document.getElementById('section-services'),
                 document.getElementById('section-info'),
-                document.getElementById('section-testimonials')
+                document.getElementById('section-testimonials'),
+                document.getElementById('section-gallery')
             ];
 
             window.addEventListener('scroll', () => {
@@ -1137,7 +1137,7 @@ import { fetchPublishedTestimonials, renderTestimonialsCarousel } from './testim
                 const scrollPos = window.scrollY + 200;
 
                 sections.forEach(sec => {
-                    if (sec) {
+                    if (sec && !sec.classList.contains('hidden')) {
                         const top = sec.getBoundingClientRect().top + window.scrollY;
                         if (top <= scrollPos) {
                             current = sec.id;

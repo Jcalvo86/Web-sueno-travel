@@ -66,14 +66,11 @@
                             <a href="#section-overview" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
                                 <span class="material-symbols-outlined text-base">info</span> <span data-i18n="sidebar.overview">Nuestra Ruta</span>
                             </a>
-                            <a href="#section-departures" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
-                                <span class="material-symbols-outlined text-base">calendar_today</span> <span data-i18n="sidebar.departures">Salidas</span>
-                            </a>
                             <a href="#section-itinerary" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
                                 <span class="material-symbols-outlined text-base">map</span> <span data-i18n="sidebar.itinerary">Itinerario</span>
                             </a>
-                            <a href="#section-gallery" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
-                                <span class="material-symbols-outlined text-base">photo_library</span> <span data-i18n="sidebar.gallery">Galería</span>
+                            <a href="#section-departures" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
+                                <span class="material-symbols-outlined text-base">calendar_today</span> <span data-i18n="sidebar.departures">Salidas</span>
                             </a>
                             <a href="#section-services" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
                                 <span class="material-symbols-outlined text-base">task_alt</span> <span data-i18n="sidebar.services">Servicios</span>
@@ -84,6 +81,9 @@
                             <a id="toc-link-testimonials" href="#section-testimonials" class="toc-link hidden flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
                                 <span class="material-symbols-outlined text-base">format_quote</span> <span data-i18n="sidebar.testimonials">Testimonios</span>
                             </a>
+                            <a href="#section-gallery" class="toc-link flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors border-transparent text-primary">
+                                <span class="material-symbols-outlined text-base">photo_library</span> <span data-i18n="sidebar.gallery">Galería</span>
+                            </a>
                         </nav>
                     </div>
                 </aside>
@@ -91,12 +91,12 @@
                 <!-- Right Side: Content Area -->
                 <div class="flex-1 min-w-0 space-y-16">
                     <div id="section-overview"></div>
-                    <div id="section-departures"></div>
                     <div id="section-itinerary"></div>
-                    <div id="section-gallery"></div>
+                    <div id="section-departures"></div>
                     <div id="section-services"></div>
                     <div id="section-info"></div>
                     <div id="section-testimonials" class="hidden scroll-mt-28"></div>
+                    <div id="section-gallery"></div>
                 </div>
             </div>
         </section>
@@ -144,8 +144,8 @@
                 loadSection('section-hero', 'components/viaje/viaje-hero.html'),
                 loadSection('section-overview', 'components/viaje/viaje-overview.html'),
                 loadSection('section-info', 'components/viaje/viaje-info.html'),
-                loadSection('section-departures', 'components/viaje/viaje-departures.html'),
                 loadSection('section-itinerary', 'components/viaje/viaje-itinerary.html'),
+                loadSection('section-departures', 'components/viaje/viaje-departures.html'),
                 loadSection('section-services', 'components/viaje/viaje-services.html'),
                 loadSection('section-gallery', 'components/viaje/viaje-gallery.html'),
                 loadSection('section-cta', 'components/viaje/viaje-cta.html'),
