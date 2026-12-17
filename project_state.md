@@ -321,5 +321,11 @@ Este archivo (`project_state.md`) sirve como el **contexto temporal y registro d
 - **Reordenamiento de Secciones en Viajes (`viaje.html` y `src/js/viaje.js`):**
   - Se reorganizó el orden completo en [viaje.html](file:///c:/andreia/Web-sueno-travel/viaje.html) (contenido e índice lateral `#viaje-index-nav`) y en `setupScrollSpy` de [viaje.js](file:///c:/andreia/Web-sueno-travel/src/js/viaje.js) a: **Nuestra Ruta → Itinerario → Modalidades/Salidas → Servicios → Resumen/Cobertura → Testimonios (condicional) → Galería**.
 
+### [2026-12-17] - Sesión Actual
+- **Integración Completa de Google Analytics 4 (`G-6912MMLTGB`):**
+  - Se creó el módulo centralizado [src/js/analytics.js](file:///c:/andreia/Web-sueno-travel/src/js/analytics.js) (`window.SuenoAnalytics`) sin dependencias ni envío de PII, con listener delegado para capturar automáticamente `whatsapp_click`, `contact_email_click`, `social_click` (`facebook`, `instagram`, `tripadvisor`) y `language_switch`.
+  - Se insertó la etiqueta oficial `gtag.js` (`G-6912MMLTGB`) junto a `src/js/analytics.js` en el `<head>` de las 11 páginas HTML públicas (`index.html`, `viajes-grupales.html`, `viajes-a-medida.html`, `grupos-abiertos.html`, `itinerarios.html`, `viaje.html`, `destino.html`, `conocenos.html`, `blog.html`, `articulo.html`, `itinerario-egipto-el-legado-de-los-faraones.html`), excluyendo `controlpanel/` y desactivando automáticamente el envío en `localhost`/`127.0.0.1`/`file:` salvo que se pase `?ga_debug=1`.
+  - Se conectaron los eventos de conversión `contact_modal_open` y `generate_lead` en [global-header.js](file:///c:/andreia/Web-sueno-travel/global-header.js) (con contexto de modalidad, itinerario, fecha y destinos) y `generate_lead` en [src/js/home.js](file:///c:/andreia/Web-sueno-travel/src/js/home.js).
+
 *(Agrega nuevas entradas aquí al finalizar tus tareas en futuras sesiones)*
 

@@ -501,6 +501,21 @@ window.openContactModal = function(tripType = null, tripTitle = null, date = nul
     modal.classList.remove('opacity-0');
     modal.querySelector('div').classList.remove('scale-95');
     modal.querySelector('div').classList.add('scale-100');
+
+    window.__suenoContactContext = {
+        trip_type: tripType || 'general',
+        trip_title: tripTitle || '',
+        departure_date: date || ''
+    };
+
+    if (window.SuenoAnalytics) {
+        window.SuenoAnalytics.trackEvent('contact_modal_open', {
+            trip_type: tripType || 'general',
+            trip_title: tripTitle || document.title,
+            departure_date: date || '',
+            page_path: window.location.pathname
+        });
+    }
 };
 
 window.closeContactModal = function() {
@@ -547,7 +562,19 @@ document.addEventListener('submit', async (e) => {
             });
             
             if (!response.ok) throw new Error('Error en el servidor');
-            
+
+            const ctx = window.__suenoContactContext || {};
+            if (window.SuenoAnalytics) {
+                window.SuenoAnalytics.trackEvent('generate_lead', {
+                    form_id: 'modalContactForm',
+                    trip_type: ctx.trip_type || 'general',
+                    trip_title: ctx.trip_title || '',
+                    departure_date: ctx.departure_date || '',
+                    destinations: destinationsStr,
+                    page_path: window.location.pathname
+                });
+            }
+
             btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span> Solicitud Enviada';
             btn.classList.remove('bg-primary');
             btn.classList.add('bg-green-600');

@@ -380,6 +380,15 @@ export function setupFormInteractions() {
 
                 if (!response.ok) throw new Error('Error al enviar la solicitud.');
 
+                if (window.SuenoAnalytics) {
+                    window.SuenoAnalytics.trackEvent('generate_lead', {
+                        form_id: formId,
+                        trip_type: 'general',
+                        destinations: destinations.length > 0 ? destinations.join(', ') : 'No especificado',
+                        page_path: window.location.pathname
+                    });
+                }
+
                 btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span> ¡Recibido!';
                 btn.classList.remove('bg-primary');
                 btn.classList.add('bg-green-600');

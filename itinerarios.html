@@ -3,6 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) - GA4 -->
+    <script>
+        (function () {
+            var isLocal = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(location.hostname);
+            var isDebug = new URLSearchParams(location.search).get('ga_debug') === '1';
+            if (isLocal && !isDebug) {
+                window['ga-disable-G-6912MMLTGB'] = true;
+            }
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+            window.gtag('config', 'G-6912MMLTGB', isDebug ? { debug_mode: true } : {});
+        })();
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6912MMLTGB"></script>
+    <script src="src/js/analytics.js" defer></script>
     <title data-i18n-title-tag="itineraries:pageTitle">Itinerarios | Sueño Travel</title>
     <meta name="description" id="meta-description" content="Explora todos nuestros itinerarios y diseña el viaje de tus sueños con la ayuda de nuestros expertos.">
 
