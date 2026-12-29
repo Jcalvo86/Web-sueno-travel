@@ -819,15 +819,22 @@ export function initHeroSlider() {
         }, remaining);
     };
 
+    const slideReadyPromises = HERO_SLIDES.map(() => Promise.resolve());
+
     const firstSlideEl = slidesElements[0];
     if (firstSlideEl && HERO_SLIDES[0]) {
+        slideReadyPromises[0] = preloadSlide(HERO_SLIDES[0]);
         const safetyTimer = setTimeout(hideCurtain, 10000);
-        preloadSlide(HERO_SLIDES[0]).then(() => {
+        slideReadyPromises[0].then(() => {
             clearTimeout(safetyTimer);
             firstSlideEl.classList.add('slide-active');
             requestAnimationFrame(() => {
                 firstSlideEl.style.opacity = '1';
                 hideCurtain();
+            });
+            // Precarga y decodifica los demás slides en segundo plano para que nunca salgan cortados
+            HERO_SLIDES.slice(1).forEach((slide, i) => {
+                slideReadyPromises[i + 1] = preloadSlide(slide);
             });
         });
     } else {
@@ -871,11 +878,16 @@ export function initHeroSlider() {
         progressBar.style.width = '100%';
     };
 
-    const changeSlide = () => {
+    const changeSlide = async () => {
         if (slidesElements.length === 0) return;
         const currentSlide = slidesElements[currentIdx];
         const nextIdx = (currentIdx + 1) % slidesElements.length;
         const nextSlide = slidesElements[nextIdx];
+
+        // Espera a que todas las capas del siguiente slide estén decodificadas antes de mostrarlo
+        if (slideReadyPromises[nextIdx]) {
+            await slideReadyPromises[nextIdx];
+        }
 
         currentSlide.classList.remove('slide-active');
         currentSlide.classList.add('slide-leaving');

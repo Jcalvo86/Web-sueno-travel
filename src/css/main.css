@@ -186,6 +186,20 @@ body {
     border-color: rgba(255, 255, 255, 0.35);
 }
 
+/* Animación de la barra deslizante en la cortina de carga */
+@keyframes curtainSlide {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(320%);
+    }
+}
+.curtain-loader-bar {
+    animation: curtainSlide 1.2s ease-in-out infinite;
+    will-change: transform;
+}
+
 .slide-active .hero-slide-bg {
     filter: blur(0);
     transform: scale(1.02);
