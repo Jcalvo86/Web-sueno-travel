@@ -142,10 +142,88 @@ const VISITAR_DATA = {
 };
 
 const HERO_SLIDES = [
-    { bg: 'Imagenes/ancient-carvings-and-pillars-against-a-blue-sky-2026-03-18-17-45-57-utc.webp' },
-    { bg: 'Imagenes/blue-mosque-in-istanbul-2026-03-17-19-36-03-utc.webp' },
-    { bg: 'Imagenes/boats-and-buildings-along-a-riverbank-in-egypt-2026-03-20-01-00-43-utc.webp' },
-    { bg: 'Imagenes/camels-and-ancient-architecture-in-desert-setting-2026-03-09-09-01-19-utc.webp' }
+    {
+        country: 'jordania',
+        location: 'Petra, Jordania',
+        location_en: 'Petra, Jordan',
+        subtitle: 'Recorre los cañones rosados de Petra y duerme bajo las estrellas de Wadi Rum en una experiencia pensada a tu ritmo.',
+        subtitle_en: 'Explore the rose-red canyons of Petra and sleep beneath the stars of Wadi Rum on a journey crafted at your pace.',
+        mobileSrc: 'Imagenes/Hero_jordania_mobile.jpeg',
+        layers: [
+            { src: 'Imagenes/Hero_jordania_capa3.jpeg', depth: 0.38 },
+            { src: 'Imagenes/Hero_jordania_capa2.png', depth: 0.24 },
+            { src: 'Imagenes/Hero_jordania_capa1.png', depth: 0.10 },
+            { src: 'Imagenes/Hero_jordania_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+        ]
+    },
+    {
+        country: 'turquia',
+        location: 'Estambul, Turquía',
+        location_en: 'Istanbul, Turkey',
+        subtitle: 'Entre cúpulas otomanas en Estambul y amaneceres sobre Capadocia, vive el encuentro único entre Oriente y el Mediterráneo.',
+        subtitle_en: 'Between Ottoman domes in Istanbul and sunrises over Cappadocia, experience the unique crossroads of East and Mediterranean.',
+        mobileSrc: 'Imagenes/Hero_turquia_mobile.jpeg',
+        layers: [
+            { src: 'Imagenes/Hero_Turquia_capa3.jpeg', depth: 0.38 },
+            { src: 'Imagenes/Hero_Turquia_capa2.png', depth: 0.24 },
+            { src: 'Imagenes/Hero_Turquia_capa1.png', depth: 0.10 },
+            { src: 'Imagenes/Hero_Turquia_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+        ]
+    },
+    {
+        country: 'egipto',
+        location: 'Giza, Egipto',
+        location_en: 'Giza, Egypt',
+        subtitle: 'Camina entre pirámides milenarias, navega el Nilo en calma y descubre el legado de los faraones junto a guías expertos en español.',
+        subtitle_en: 'Walk among ancient pyramids, cruise the calm Nile, and uncover the legacy of the pharaohs with expert Spanish-speaking guides.',
+        mobileSrc: 'Imagenes/Hero_egipto_mobile.jpeg',
+        layers: [
+            { src: 'Imagenes/Hero_Egipto_capa3.jpeg', depth: 0.38 },
+            { src: 'Imagenes/Hero_Egipto_capa2.png', depth: 0.24 },
+            { src: 'Imagenes/Hero_Egipto_capa1.png', depth: 0.10 },
+            { src: 'Imagenes/Hero_Egipto_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+        ]
+    },
+    {
+        country: 'marruecos',
+        location: 'Marrakech, Marruecos',
+        location_en: 'Marrakech, Morocco',
+        subtitle: 'Piérdete en medinas históricas, cruza las dunas del Sáhara y descubre la magia de Marrakech, Fez y el desierto a tu ritmo.',
+        subtitle_en: 'Get lost in historic medinas, cross the dunes of the Sahara, and discover the magic of Marrakech, Fez, and the desert at your pace.',
+        mobileSrc: 'Imagenes/Hero_marruecos_mobile.jpeg',
+        layers: [
+            { src: 'Imagenes/Hero_Marruecos_capa3.jpeg', depth: 0.38 },
+            { src: 'Imagenes/Hero_Marruecos_capa2.png', depth: 0.24 },
+            { src: 'Imagenes/Hero_Marruecos_capa1.png', depth: 0.10 },
+            { src: 'Imagenes/Hero_Marruecos_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+        ]
+    }
+    /*
+    {
+        country: 'egipto',
+        subtitle: 'Camina entre pirámides milenarias, navega el Nilo en calma y descubre el legado de los faraones junto a guías expertos en español.',
+        subtitle_en: 'Walk among ancient pyramids, cruise the calm Nile, and uncover the legacy of the pharaohs with expert Spanish-speaking guides.',
+        layers: [
+            { src: 'Imagenes/ancient-carvings-and-pillars-against-a-blue-sky-2026-03-18-17-45-57-utc.webp', depth: 0.25 }
+        ]
+    },
+    {
+        country: 'turquia',
+        subtitle: 'Entre cúpulas otomanas en Estambul y amaneceres sobre Capadocia, vive el encuentro único entre Oriente y el Mediterráneo.',
+        subtitle_en: 'Between Ottoman domes in Istanbul and sunrises over Cappadocia, experience the unique crossroads of East and Mediterranean.',
+        layers: [
+            { src: 'Imagenes/blue-mosque-in-istanbul-2026-03-17-19-36-03-utc.webp', depth: 0.25 }
+        ]
+    },
+    {
+        country: 'egipto-nilo',
+        subtitle: 'Despierta frente al río eterno en Luxor y Asuán, con traslados privados y cada detalle cuidado antes, durante y después de tu viaje.',
+        subtitle_en: 'Wake up facing the eternal river in Luxor and Aswan, with private transfers and every detail cared for before, during, and after your trip.',
+        layers: [
+            { src: 'Imagenes/boats-and-buildings-along-a-riverbank-in-egypt-2026-03-20-01-00-43-utc.webp', depth: 0.25 }
+        ]
+    }
+    */
 ];
 
 // ==========================================
@@ -631,21 +709,161 @@ export function renderTripCards(trips) {
 
 
 // ==========================================
-// HERO SLIDER LOGIC
+// HERO SLIDER LOGIC (Multi-layer parallax + dynamic subtitle)
 // ==========================================
+function getHeroSubtitle(slide) {
+    const lang = (window.i18n && window.i18n.currentLang) || document.documentElement.lang || 'es';
+    return lang === 'en' && slide.subtitle_en ? slide.subtitle_en : slide.subtitle;
+}
+
+function getHeroLocation(slide) {
+    const lang = (window.i18n && window.i18n.currentLang) || document.documentElement.lang || 'es';
+    return lang === 'en' && slide.location_en ? slide.location_en : (slide.location || '');
+}
+
 export function initHeroSlider() {
     const container = document.getElementById('hero-slider-container');
     if (!container) return;
 
-    container.innerHTML = HERO_SLIDES.map((slide, idx) => `
-        <div class="hero-slide ${idx === 0 ? 'slide-active' : ''}" data-index="${idx}">
-            <div class="hero-slide-bg" style="background-image: url('${slide.bg}')"></div>
-            <div class="hero-slide-overlay"></div>
+    const subtitleEl = document.getElementById('hero-subtitle');
+    const locationWrapEl = document.getElementById('hero-location');
+    const locationTextEl = document.getElementById('hero-location-text');
+
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+
+    container.innerHTML = HERO_SLIDES.map((slide, idx) => {
+        if (isMobile && slide.mobileSrc) {
+            return `
+            <div class="hero-slide" data-index="${idx}" data-country="${slide.country || ''}" style="${idx === 0 ? 'opacity: 0; transition: opacity 0.6s ease-out;' : ''}">
+                <div class="hero-slide-bg hero-parallax-layer"
+                     data-depth="0.25"
+                     data-scale="1.06"
+                     style="background-image: url('${slide.mobileSrc}'); z-index: 1; transform: scale(1.06);"></div>
+                <div class="hero-slide-overlay pointer-events-none" style="z-index: 5; background: linear-gradient(to bottom, rgba(9,21,36,0.45) 0%, rgba(9,21,36,0.62) 55%, rgba(9,21,36,0.5) 100%);"></div>
+            </div>
+            `;
+        }
+
+        const layers = slide.layers || [{ src: slide.bg, depth: 0.25 }];
+        const backLayersHtml = layers
+            .filter(l => !l.front)
+            .map((layer, lIdx) => `
+                <div class="hero-slide-bg hero-parallax-layer"
+                     data-depth="${layer.depth ?? (0.12 + lIdx * 0.1)}"
+                     data-scale="${layer.scale ?? 1.02}"
+                     style="background-image: url('${layer.src}'); z-index: ${lIdx + 1}; transform: scale(${layer.scale ?? 1.02});"></div>
+            `).join('');
+
+        const frontLayersHtml = layers
+            .filter(l => l.front)
+            .map((layer, fIdx) => `
+                <div class="hero-slide-bg hero-parallax-layer"
+                     data-depth="${layer.depth ?? -0.20}"
+                     data-scale="${layer.scale ?? 1.12}"
+                     data-offset-y="${layer.offsetY ?? 0}"
+                     style="background-image: url('${layer.src}'); z-index: ${6 + fIdx}; transform: translate3d(0, ${layer.offsetY ?? 0}px, 0) scale(${layer.scale ?? 1.12});"></div>
+            `).join('');
+
+        return `
+        <div class="hero-slide" data-index="${idx}" data-country="${slide.country || ''}" style="${idx === 0 ? 'opacity: 0; transition: opacity 0.6s ease-out;' : ''}">
+            ${backLayersHtml}
+            <div class="hero-slide-overlay pointer-events-none" style="z-index: 5; background: linear-gradient(to right, rgba(9,21,36,0.82) 0%, rgba(9,21,36,0.48) 45%, rgba(9,21,36,0) 100%);"></div>
+            ${frontLayersHtml}
         </div>
-    `).join('');
+        `;
+    }).join('');
+
+    if (subtitleEl && HERO_SLIDES[0]) {
+        subtitleEl.textContent = getHeroSubtitle(HERO_SLIDES[0]);
+    }
+    if (locationTextEl && HERO_SLIDES[0]) {
+        locationTextEl.textContent = getHeroLocation(HERO_SLIDES[0]);
+    }
 
     let currentIdx = 0;
     const slidesElements = container.querySelectorAll('.hero-slide');
+
+    // Precarga todas las capas del primer slide para que aparezcan juntas y sin parpadeo
+    const preloadSlide = (slide) => {
+        const srcs = isMobile && slide.mobileSrc
+            ? [slide.mobileSrc]
+            : (slide.layers || [{ src: slide.bg }]).map(l => l.src).filter(Boolean);
+        return Promise.all(srcs.map(src => new Promise((resolve) => {
+            const img = new Image();
+            img.onload = resolve;
+            img.onerror = resolve;
+            img.src = src;
+        })));
+    };
+
+    const curtainStart = performance.now();
+    const MIN_CURTAIN_MS = 1000;
+
+    const hideCurtain = () => {
+        const curtain = document.getElementById('page-curtain');
+        if (!curtain || curtain.dataset.hidden) return;
+        curtain.dataset.hidden = '1';
+        const elapsed = performance.now() - curtainStart;
+        const remaining = Math.max(0, MIN_CURTAIN_MS - elapsed);
+        setTimeout(() => {
+            curtain.style.opacity = '0';
+            curtain.style.transform = 'translateY(-100%)';
+            curtain.style.pointerEvents = 'none';
+            setTimeout(() => curtain.remove(), 750);
+        }, remaining);
+    };
+
+    const firstSlideEl = slidesElements[0];
+    if (firstSlideEl && HERO_SLIDES[0]) {
+        const safetyTimer = setTimeout(hideCurtain, 3500);
+        preloadSlide(HERO_SLIDES[0]).then(() => {
+            clearTimeout(safetyTimer);
+            firstSlideEl.classList.add('slide-active');
+            requestAnimationFrame(() => {
+                firstSlideEl.style.opacity = '1';
+                hideCurtain();
+            });
+        });
+    } else {
+        hideCurtain();
+    }
+
+    const updateSubtitle = (slide) => {
+        if (!slide) return;
+        if (subtitleEl) {
+            subtitleEl.style.opacity = '0';
+            subtitleEl.style.transform = 'translateY(8px)';
+        }
+        if (locationWrapEl) {
+            locationWrapEl.style.opacity = '0';
+        }
+        setTimeout(() => {
+            if (subtitleEl) {
+                subtitleEl.textContent = getHeroSubtitle(slide);
+                subtitleEl.style.opacity = '0.9';
+                subtitleEl.style.transform = 'translateY(0)';
+            }
+            if (locationTextEl) {
+                locationTextEl.textContent = getHeroLocation(slide);
+            }
+            if (locationWrapEl) {
+                locationWrapEl.style.opacity = '1';
+            }
+        }, 350);
+    };
+
+    const SLIDE_DURATION = 7000;
+    const progressBar = document.getElementById('hero-progress-bar');
+
+    const restartProgressBar = () => {
+        if (!progressBar) return;
+        progressBar.style.transition = 'none';
+        progressBar.style.width = '0%';
+        // Force reflow so the browser restarts the transition from 0%
+        void progressBar.offsetWidth;
+        progressBar.style.transition = `width ${SLIDE_DURATION}ms linear`;
+        progressBar.style.width = '100%';
+    };
 
     const changeSlide = () => {
         if (slidesElements.length === 0) return;
@@ -656,6 +874,8 @@ export function initHeroSlider() {
         currentSlide.classList.remove('slide-active');
         currentSlide.classList.add('slide-leaving');
         nextSlide.classList.add('slide-active');
+        updateSubtitle(HERO_SLIDES[nextIdx]);
+        restartProgressBar();
 
         setTimeout(() => {
             currentSlide.classList.remove('slide-leaving');
@@ -663,26 +883,77 @@ export function initHeroSlider() {
         }, 1200);
     };
 
-    setInterval(changeSlide, 7000);
+    if (slidesElements.length > 1) {
+        restartProgressBar();
+        setInterval(changeSlide, SLIDE_DURATION);
+    }
 }
 
 export function initHeroParallax() {
     const container = document.getElementById('hero-slider-container');
-    if (!container) return;
+    const hero = document.querySelector('.hero-home-section');
+    if (!container || !hero) return;
 
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-        if (!ticking) {
-            window.requestAnimationFrame(() => {
-                const scrolled = window.pageYOffset || document.documentElement.scrollTop;
-                if (scrolled < window.innerHeight) {
-                    container.style.transform = `translate3d(0, ${scrolled * 0.35}px, 0)`;
-                }
-                ticking = false;
-            });
-            ticking = true;
-        }
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+
+    if (isMobile) {
+        // Parallax simple por scroll para la imagen única de móvil
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const scrolled = window.pageYOffset || document.documentElement.scrollTop;
+                    if (scrolled < window.innerHeight) {
+                        container.querySelectorAll('.hero-parallax-layer').forEach((layer) => {
+                            const depth = parseFloat(layer.dataset.depth || '0.25');
+                            const scale = parseFloat(layer.dataset.scale || '1.06');
+                            layer.style.transform = `translate3d(0, ${scrolled * depth}px, 0) scale(${scale})`;
+                        });
+                    }
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }, { passive: true });
+        return;
+    }
+
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    hero.addEventListener('mousemove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        // Normalized -1..1 from center of hero
+        targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     }, { passive: true });
+
+    hero.addEventListener('mouseleave', () => {
+        targetX = 0;
+        targetY = 0;
+    }, { passive: true });
+
+    const animate = () => {
+        // Smooth interpolation (lerp)
+        currentX += (targetX - currentX) * 0.10;
+        currentY += (targetY - currentY) * 0.10;
+
+        const layers = container.querySelectorAll('.hero-parallax-layer');
+        layers.forEach((layer) => {
+            const depth = parseFloat(layer.dataset.depth || '0.25');
+            const scale = parseFloat(layer.dataset.scale || '1.02');
+            const offsetY = parseFloat(layer.dataset.offsetY || '0');
+            const moveX = -currentX * depth * 70;
+            const moveY = offsetY + (-currentY * depth * 45);
+            layer.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) scale(${scale})`;
+        });
+
+        requestAnimationFrame(animate);
+    };
+
+    requestAnimationFrame(animate);
 }
 
 // ==========================================

@@ -4,10 +4,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Inject Navigation Header HTML
     headerContainer.innerHTML = `
-    <header id="main-header-nav" class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 transition-all duration-300 bg-white/60 backdrop-blur-md border-transparent">
+    <header id="main-header-nav" class="header-at-top fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 transition-all duration-300 bg-white/15 backdrop-blur-sm border-transparent">
         <div class="flex items-center gap-3">
             <a href="index.html" class="flex items-center gap-3">
-                <img data-i18n-alt="logoAlt" data-i18n-ns="header" alt="Sueño Travel Logo" class="h-8 md:h-9 w-auto opacity-95 hover:opacity-100 transition-opacity" src="Imagenes/logo_suenoTravel%20Chile.svg"/>
+                <img data-i18n-alt="logoAlt" data-i18n-ns="header" alt="Sueño Travel Logo" class="h-7 sm:h-8 md:h-9 w-auto opacity-95 hover:opacity-100 transition-opacity" src="Imagenes/logo_suenoTravel%20Chile.svg"/>
             </a>
         </div>
         <nav class="hidden md:flex gap-8 items-center">
@@ -40,15 +40,15 @@ document.addEventListener('DOMContentLoaded', () => {
             <a id="nav-nosotros" class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-primary transition-colors" href="conocenos.html" data-i18n="conocenos" data-i18n-ns="header">Conócenos</a>
             <a id="nav-bitacora" class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant hover:text-primary transition-colors" href="blog.html" data-i18n="bitacora" data-i18n-ns="header">Bitácora</a>
         </nav>
-        <div class="flex items-center gap-4">
-            <button onclick="if(window.openContactModal) window.openContactModal();" class="bg-primary text-on-primary px-6 py-2.5 rounded-lg font-label-md uppercase tracking-wider scale-95 active:scale-90 transition-transform hover:bg-primary/95 text-xs md:text-sm font-bold" data-i18n="contactar" data-i18n-ns="header">
+        <div class="flex items-center gap-2 sm:gap-4">
+            <button onclick="if(window.openContactModal) window.openContactModal();" class="bg-primary text-on-primary px-3 sm:px-6 py-2 sm:py-2.5 rounded-lg font-label-md uppercase tracking-wider scale-95 active:scale-90 transition-transform hover:bg-primary/95 text-xs md:text-sm font-bold" data-i18n="contactar" data-i18n-ns="header">
                 Contactar
             </button>
             <!-- Language Toggle -->
             <div class="flex items-center gap-1 border border-outline-variant/30 rounded-lg overflow-hidden text-xs font-bold">
-                <button id="lang-es" class="px-2.5 py-1.5 transition-all hover:bg-primary/10" data-i18n-aria="cambiarEs" data-i18n-ns="header" aria-label="Cambiar a Español">ES</button>
+                <button id="lang-es" class="px-2 sm:px-2.5 py-1.5 transition-all hover:bg-primary/10" data-i18n-aria="cambiarEs" data-i18n-ns="header" aria-label="Cambiar a Español">ES</button>
                 <span class="text-outline-variant/40">|</span>
-                <button id="lang-en" class="px-2.5 py-1.5 transition-all hover:bg-primary/10 opacity-50" data-i18n-aria="switchEn" data-i18n-ns="header" aria-label="Switch to English">EN</button>
+                <button id="lang-en" class="px-2 sm:px-2.5 py-1.5 transition-all hover:bg-primary/10 opacity-50" data-i18n-aria="switchEn" data-i18n-ns="header" aria-label="Switch to English">EN</button>
             </div>
             <button id="mobile-menu-btn" class="md:hidden text-primary p-2 focus:outline-none" data-i18n-aria="abrirMenu" data-i18n-ns="header" aria-label="Abrir Menú">
                 <span class="material-symbols-outlined text-3xl">menu</span>
@@ -57,8 +57,8 @@ document.addEventListener('DOMContentLoaded', () => {
     </header>
 
     <!-- Mobile Drawer Navigation -->
-    <div id="mobile-drawer" class="fixed inset-0 bg-primary/40 backdrop-blur-sm z-[9999] hidden opacity-0 transition-opacity duration-300">
-        <div class="fixed top-0 right-0 w-64 h-full bg-white shadow-2xl p-8 flex flex-col gap-6 transform translate-x-full transition-transform duration-300 ease-in-out" id="mobile-drawer-content">
+    <div id="mobile-drawer" class="fixed inset-0 bg-primary/60 z-[99999] hidden opacity-0 transition-opacity duration-300">
+        <div class="fixed top-0 right-0 w-72 max-w-[85vw] h-full bg-white shadow-2xl p-6 sm:p-8 overflow-y-auto flex flex-col gap-6 transform translate-x-full transition-transform duration-300 ease-in-out" id="mobile-drawer-content">
             <div class="flex justify-between items-center border-b border-outline-variant/10 pb-4">
                 <span class="font-display-lg text-lg font-black text-primary" data-i18n="navegacion" data-i18n-ns="header">Navegación</span>
                 <button id="close-drawer-btn" class="text-primary p-1 focus:outline-none">
@@ -139,6 +139,16 @@ document.addEventListener('DOMContentLoaded', () => {
             destinosGroup?.classList.remove('is-open');
             viajesBtn?.setAttribute('aria-expanded', 'false');
             destinosBtn?.setAttribute('aria-expanded', 'false');
+
+            const mobileDrawer = document.getElementById('mobile-drawer');
+            if (mobileDrawer && !mobileDrawer.classList.contains('hidden')) {
+                document.getElementById('close-drawer-btn')?.click();
+            }
+
+            const contactModal = document.getElementById('contact-modal');
+            if (contactModal && !contactModal.classList.contains('hidden') && window.closeContactModal) {
+                window.closeContactModal();
+            }
         }
     });
 
@@ -285,6 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const openDrawer = () => {
         drawer.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
         setTimeout(() => {
             drawer.classList.remove('opacity-0');
             drawer.classList.add('opacity-100');
@@ -296,6 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
         drawerContent.classList.add('translate-x-full');
         drawer.classList.remove('opacity-100');
         drawer.classList.add('opacity-0');
+        document.body.style.overflow = '';
         setTimeout(() => {
             drawer.classList.add('hidden');
         }, 300);
@@ -334,10 +346,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mainHeaderNav) {
         const handleScroll = () => {
             if (window.scrollY > 20) {
-                mainHeaderNav.classList.remove('bg-white/60', 'backdrop-blur-md', 'border-transparent');
+                mainHeaderNav.classList.remove('header-at-top', 'bg-white/15', 'backdrop-blur-sm', 'border-transparent');
                 mainHeaderNav.classList.add('bg-white/95', 'backdrop-blur-xl', 'shadow-sm', 'border-b', 'border-outline-variant/10');
             } else {
-                mainHeaderNav.classList.add('bg-white/60', 'backdrop-blur-md', 'border-transparent');
+                mainHeaderNav.classList.add('header-at-top', 'bg-white/15', 'backdrop-blur-sm', 'border-transparent');
                 mainHeaderNav.classList.remove('bg-white/95', 'backdrop-blur-xl', 'shadow-sm', 'border-b', 'border-outline-variant/10');
             }
         };
@@ -444,12 +456,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('languageChanged', renderDynamicDestinations);
     loadDynamicDestinations();
+
+    if (!document.getElementById('contact-modal') && !document.getElementById('contact-modal-container') && window.ensureContactModal) {
+        window.ensureContactModal();
+    }
 });
 
 // Modal Global Logic
+window.ensureContactModal = function() {
+    const existing = document.getElementById('contact-modal');
+    if (existing) return Promise.resolve(existing);
+    if (window.__suenoContactModalPromise) return window.__suenoContactModalPromise;
+
+    window.__suenoContactModalPromise = fetch('components/contact-modal.html')
+        .then((res) => (res.ok ? res.text() : ''))
+        .then((html) => {
+            const alreadyLoaded = document.getElementById('contact-modal');
+            if (alreadyLoaded) return alreadyLoaded;
+            if (!html) return null;
+
+            let container = document.getElementById('contact-modal-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'contact-modal-container';
+                document.body.appendChild(container);
+            }
+            container.innerHTML = html;
+
+            if (window.i18n && typeof window.i18n.applyTranslations === 'function') {
+                window.i18n.applyTranslations();
+            }
+            return document.getElementById('contact-modal');
+        })
+        .catch((err) => {
+            console.warn('No se pudo cargar contact-modal.html:', err);
+            return null;
+        })
+        .finally(() => {
+            window.__suenoContactModalPromise = null;
+        });
+
+    return window.__suenoContactModalPromise;
+};
+
 window.openContactModal = function(tripType = null, tripTitle = null, date = null) {
     const modal = document.getElementById('contact-modal');
-    if (!modal) return;
+    if (!modal) {
+        if (window.ensureContactModal) {
+            window.ensureContactModal().then((loaded) => {
+                if (loaded) window.openContactModal(tripType, tripTitle, date);
+            });
+        }
+        return;
+    }
 
     // Lógica para predefinir destinos basados en la URL o contexto
     const urlParams = new URLSearchParams(window.location.search);
@@ -496,9 +555,11 @@ window.openContactModal = function(tripType = null, tripTitle = null, date = nul
     }
 
     modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
     // trigger reflow
     void modal.offsetWidth;
     modal.classList.remove('opacity-0');
+    modal.classList.add('opacity-100');
     modal.querySelector('div').classList.remove('scale-95');
     modal.querySelector('div').classList.add('scale-100');
 
@@ -521,9 +582,11 @@ window.openContactModal = function(tripType = null, tripTitle = null, date = nul
 window.closeContactModal = function() {
     const modal = document.getElementById('contact-modal');
     if (!modal) return;
+    modal.classList.remove('opacity-100');
     modal.classList.add('opacity-0');
     modal.querySelector('div').classList.remove('scale-100');
     modal.querySelector('div').classList.add('scale-95');
+    document.body.style.overflow = '';
     
     setTimeout(() => {
         modal.classList.add('hidden');

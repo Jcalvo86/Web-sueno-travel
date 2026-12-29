@@ -8,6 +8,24 @@
     "cta": "Conoce nuestros próximos viajes",
     "logoAlt": "Sueño Travel Logo"
   },
+  "trust": {
+    "c1Title": "+10 años",
+    "c1Desc": "creando experiencias",
+    "c2Title": "Te acompañamos",
+    "c2Desc": "antes, durante y después",
+    "c3Title": "Directo con operador",
+    "c3Desc": "local, sin intermediarios",
+    "c4Title": "Guías locales",
+    "c4Desc": "certificados en español"
+  },
+  "jessica": {
+    "role": "Chile · El Cairo",
+    "label": "Quiénes somos",
+    "title": "Nuestra experiencia, a tu alcance",
+    "p1": "Creamos Sueño Travel para compartir nuestra experiencia real en Egipto, Turquía y el Mediterráneo con viajeros —principalmente chilenos, aunque recibimos a personas de todo el mundo— que buscan vivir un viaje auténtico, bien cuidado y sin preocupaciones.",
+    "p2": "No somos un operador turístico: trabajamos directamente con el operador local en destino, sin intermediarios innecesarios. Así te garantizamos atención cercana desde Chile y respaldo real en cada etapa del viaje.",
+    "cta": "Conoce nuestra historia"
+  },
   "modalidades": {
     "badge": "Nuestras Experiencias",
     "title": "3 Formas de Viajar con Nosotros",

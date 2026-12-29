@@ -50,6 +50,12 @@
     <!-- CSS Único Compilado y Optimizado de Sueño Travel -->
     <link rel="stylesheet" href="dist/styles.css" />
 
+    <!-- Preload de las 4 capas del primer slide del Hero (Jordania) -->
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa3.jpeg" />
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa2.png" />
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa1.png" />
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa0.png" />
+
     <!-- CMS/Data Source Connection Scripts -->
     <script src="controlpanel/adapters/adapter-interface.js"></script>
     <script src="controlpanel/adapters/firebase-adapter.js"></script>
@@ -65,38 +71,135 @@
 <body
     class="bg-background text-on-surface font-body-md selection:bg-secondary-container selection:text-on-secondary-container"
     data-page-ns="home">
+    <!-- Cortina de carga inicial -->
+    <div id="page-curtain"
+        class="fixed inset-0 z-[999999] bg-primary flex flex-col items-center justify-center gap-6 transition-all duration-700 ease-in-out">
+        <div class="bg-white/95 rounded-2xl px-6 py-3 shadow-xl">
+            <img src="Imagenes/logo_suenoTravel Chile.svg" alt="Sueño Travel" class="h-10 w-auto object-contain" />
+        </div>
+        <div class="w-40 h-[2px] bg-white/15 rounded-full overflow-hidden">
+            <div class="h-full w-1/2 bg-[#FFDDB9] rounded-full animate-pulse"></div>
+        </div>
+    </div>
+
     <div id="global-header"></div>
     <main class="pt-0">
         <!-- Hero Section -->
-        <section class="relative min-h-[85vh] md:min-h-[80vh] flex items-center justify-center overflow-hidden pt-28 pb-14 md:pt-32 md:pb-20 hero-home-section">
+        <section class="relative min-h-[85vh] md:min-h-[90vh] flex items-center justify-center overflow-hidden pt-28 pb-24 md:pt-32 md:pb-32 bg-primary hero-home-section">
             <!-- Contenedor del Slider Dinámico -->
             <div id="hero-slider-container" class="hero-slider-container"></div>
 
             <div
-                class="relative z-10 w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex flex-col items-center text-center">
-                <div class="text-on-primary space-y-4 sm:space-y-6 max-w-3xl flex flex-col items-center">
-                    <div class="hero-logo-badge">
-                        <img alt="Sueño Travel Logo"
-                            width="75"
-                            height="26"
-                            class="h-[26px] w-auto max-w-[80px] object-contain"
-                            src="Imagenes/logo_suenoTravel Chile.svg" />
-                    </div>
+                class="relative z-10 w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop flex flex-col items-start text-left">
+                <div class="text-on-primary space-y-4 sm:space-y-6 max-w-2xl flex flex-col items-start">
                     <h1 class="font-display-lg text-3xl sm:text-4xl md:text-5xl lg:text-[56px] leading-tight md:leading-[64px] font-extrabold tracking-tight">
                         <span data-i18n="hero.line1" data-i18n-ns="home">Tu Próximo Destino</span> <br />
                         <span class="text-secondary-fixed" data-i18n="hero.line2" data-i18n-ns="home">Comienza
                             Aquí</span>
                     </h1>
-                    <p class="font-body-lg text-sm sm:text-base md:text-body-lg max-w-2xl opacity-90 px-2 sm:px-0" data-i18n="hero.subtitle"
+                    <p id="hero-subtitle" class="font-body-lg text-sm sm:text-base md:text-body-lg max-w-xl opacity-90 transition-all duration-500" data-i18n="hero.subtitle"
                         data-i18n-ns="home">
-                        Diseñamos experiencias únicas y personalizadas para viajeros que buscan descubrir el mundo de una manera diferente. Desde los susurros del desierto en Jordania hasta los mármoles eternos de Grecia.
+                        Camina entre pirámides milenarias, navega el Nilo en calma y descubre el legado de los faraones junto a guías expertos en español.
                     </p>
-                    <div class="flex flex-wrap gap-4 pt-2 sm:pt-4 justify-center">
+                    <div class="flex flex-wrap gap-4 pt-2 sm:pt-4 justify-start">
                         <a class="bg-secondary-container text-on-secondary-container px-6 sm:px-8 py-3.5 sm:py-4 rounded-lg font-bold text-base sm:text-lg hover:bg-secondary-fixed-dim transition-all shadow-lg flex items-center gap-2"
                             href="#destinos">
                             <span data-i18n="hero.cta" data-i18n-ns="home">Conoce nuestros próximos viajes</span>
                             <span class="material-symbols-outlined">explore</span>
                         </a>
+                    </div>
+                </div>
+            </div>
+            <!-- Ubicación de la imagen actual -->
+            <div class="pointer-events-none absolute bottom-4 right-6 md:right-12 z-20 flex items-center gap-1.5 text-white/85 text-xs md:text-sm font-medium tracking-wide drop-shadow transition-opacity duration-500" id="hero-location">
+                <span class="material-symbols-outlined text-[16px] text-[#FFDDB9]">location_on</span>
+                <span id="hero-location-text">Petra, Jordania</span>
+            </div>
+
+            <!-- Línea de progreso entre destinos -->
+            <div class="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-white/15 z-20" aria-hidden="true">
+                <div id="hero-progress-bar" class="h-full w-0 bg-[#FFDDB9]"></div>
+            </div>
+        </section>
+
+        <!-- Barra de Confianza (Sutil) -->
+        <section class="bg-background border-b border-[#CBC2B9]/40" aria-label="Por qué viajar con Sueño Travel">
+            <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-6 md:py-7">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-5 lg:gap-y-0 lg:divide-x divide-[#CBC2B9]/40">
+                    <div class="flex items-center justify-center sm:justify-start lg:justify-center gap-3 px-4">
+                        <span class="material-symbols-outlined text-[22px] text-[#7F5621]/80 shrink-0" style="font-variation-settings: 'wght' 300;">workspace_premium</span>
+                        <div class="text-left">
+                            <p class="font-semibold text-primary text-sm leading-tight" data-i18n="trust.c1Title" data-i18n-ns="home">+10 años</p>
+                            <p class="text-[#32291F]/65 text-xs leading-tight mt-0.5" data-i18n="trust.c1Desc" data-i18n-ns="home">creando experiencias</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center sm:justify-start lg:justify-center gap-3 px-4">
+                        <span class="material-symbols-outlined text-[22px] text-[#7F5621]/80 shrink-0" style="font-variation-settings: 'wght' 300;">handshake</span>
+                        <div class="text-left">
+                            <p class="font-semibold text-primary text-sm leading-tight" data-i18n="trust.c2Title" data-i18n-ns="home">Te acompañamos</p>
+                            <p class="text-[#32291F]/65 text-xs leading-tight mt-0.5" data-i18n="trust.c2Desc" data-i18n-ns="home">antes, durante y después</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center sm:justify-start lg:justify-center gap-3 px-4">
+                        <span class="material-symbols-outlined text-[22px] text-[#7F5621]/80 shrink-0" style="font-variation-settings: 'wght' 300;">where_to_vote</span>
+                        <div class="text-left">
+                            <p class="font-semibold text-primary text-sm leading-tight" data-i18n="trust.c3Title" data-i18n-ns="home">Directo con operador</p>
+                            <p class="text-[#32291F]/65 text-xs leading-tight mt-0.5" data-i18n="trust.c3Desc" data-i18n-ns="home">local, sin intermediarios</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center sm:justify-start lg:justify-center gap-3 px-4">
+                        <span class="material-symbols-outlined text-[22px] text-[#7F5621]/80 shrink-0" style="font-variation-settings: 'wght' 300;">explore</span>
+                        <div class="text-left">
+                            <p class="font-semibold text-primary text-sm leading-tight" data-i18n="trust.c4Title" data-i18n-ns="home">Guías locales</p>
+                            <p class="text-[#32291F]/65 text-xs leading-tight mt-0.5" data-i18n="trust.c4Desc" data-i18n-ns="home">certificados en español</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Presentación Sueño Travel -->
+        <section class="py-16 md:py-24 bg-background">
+            <div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+                <div class="grid md:grid-cols-12 gap-10 md:gap-14 items-center">
+                    <!-- Foto Equipo -->
+                    <div class="md:col-span-5 flex justify-center md:justify-end">
+                        <div class="relative w-full max-w-[340px]">
+                            <div class="aspect-[4/5] rounded-2xl overflow-hidden shadow-xl border border-[#CBC2B9]/30">
+                                <img src="Imagenes/viaje_grupo.webp" alt="Viaje en grupo con Sueño Travel"
+                                    class="w-full h-full object-cover object-center" loading="eager" />
+                            </div>
+                            <div class="absolute -bottom-4 left-6 right-6 bg-white rounded-xl px-5 py-3 shadow-md border border-[#CBC2B9]/40 text-center">
+                                <p class="font-display-lg text-lg text-primary leading-tight">Sueño Travel</p>
+                                <p class="text-xs uppercase tracking-[0.15em] text-[#7F5621] font-semibold mt-0.5" data-i18n="jessica.role" data-i18n-ns="home">Chile · El Cairo</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historia y Propósito -->
+                    <div class="md:col-span-7 space-y-5 text-center md:text-left pt-4 md:pt-0">
+                        <span class="text-[#7F5621] text-xs sm:text-sm font-bold tracking-[0.2em] uppercase inline-block" data-i18n="jessica.label" data-i18n-ns="home">
+                            Quiénes somos
+                        </span>
+                        <h2 class="font-display-lg text-3xl md:text-4xl lg:text-[42px] text-primary leading-tight" data-i18n="jessica.title" data-i18n-ns="home">
+                            Nuestra experiencia, a tu alcance
+                        </h2>
+                        <p class="text-[#32291F] text-base md:text-lg leading-relaxed max-w-2xl mx-auto md:mx-0" data-i18n="jessica.p1" data-i18n-ns="home">
+                            Creamos Sueño Travel para compartir nuestra experiencia real en Egipto, Turquía y el Mediterráneo con viajeros —principalmente chilenos, aunque recibimos a personas de todo el mundo— que buscan vivir un viaje auténtico, bien cuidado y sin preocupaciones.
+                        </p>
+                        <p class="text-[#32291F]/90 text-base md:text-lg leading-relaxed max-w-2xl mx-auto md:mx-0" data-i18n="jessica.p2" data-i18n-ns="home">
+                            No somos un operador turístico: trabajamos directamente con el operador local en destino, sin intermediarios innecesarios. Así te garantizamos atención cercana desde Chile y respaldo real en cada etapa del viaje.
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2 justify-center md:justify-start">
+                            <a href="conocenos.html"
+                                class="inline-flex items-center gap-2 bg-primary text-white hover:bg-[#1a2f47] px-6 py-3 rounded-lg font-semibold text-sm uppercase tracking-wider transition-all shadow-md hover:-translate-y-0.5 duration-200">
+                                <span data-i18n="jessica.cta" data-i18n-ns="home">Conoce nuestra historia</span>
+                                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

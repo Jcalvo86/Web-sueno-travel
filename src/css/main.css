@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
 /* ==========================================================================
    TIPOGRAFÍA DISPLAY Y GLOBALES SUEÑO TRAVEL
    ========================================================================== */
@@ -88,12 +94,22 @@
     transition: transform 0.25s ease;
 }
 
-/* Mobile drawer helpers */
+/* Mobile drawer & contact modal helpers */
 #mobile-drawer {
-    z-index: 9999;
+    z-index: 99999 !important;
 }
 #mobile-drawer-content {
+    background-color: #ffffff !important;
+    opacity: 1 !important;
+    z-index: 100000 !important;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#contact-modal {
+    z-index: 100000 !important;
+}
+#contact-modal .contact-modal-panel {
+    background-color: #ffffff !important;
+    opacity: 1 !important;
 }
 .translate-x-full {
     transform: translateX(100%);
@@ -144,6 +160,30 @@
     filter: blur(15px);
     transform: scale(1.08);
     transition: filter 1.2s ease-in-out, transform 1.2s ease-in-out;
+}
+
+.hero-parallax-layer {
+    will-change: transform;
+    transition: filter 1.2s ease-in-out;
+}
+
+/* Header transparente con texto y logo blancos cuando el scroll está arriba */
+#main-header-nav.header-at-top img[src*="logo_suenoTravel"] {
+    filter: brightness(0) invert(1);
+}
+#main-header-nav.header-at-top nav > a,
+#main-header-nav.header-at-top nav > .nav-dropdown-group > button,
+#main-header-nav.header-at-top #lang-es,
+#main-header-nav.header-at-top #lang-en,
+#main-header-nav.header-at-top #mobile-menu-btn {
+    color: #ffffff;
+}
+#main-header-nav.header-at-top nav > a:hover,
+#main-header-nav.header-at-top nav > .nav-dropdown-group > button:hover {
+    color: #FFDDB9;
+}
+#main-header-nav.header-at-top .border-outline-variant\/30 {
+    border-color: rgba(255, 255, 255, 0.35);
 }
 
 .slide-active .hero-slide-bg {
