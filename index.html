@@ -50,11 +50,12 @@
     <!-- CSS Único Compilado y Optimizado de Sueño Travel -->
     <link rel="stylesheet" href="dist/styles.css" />
 
-    <!-- Preload de las 4 capas del primer slide del Hero (Jordania) -->
-    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa3.jpeg" />
-    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa2.png" />
-    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa1.png" />
-    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa0.png" />
+    <!-- Preload responsivo del primer slide del Hero (Jordania) -->
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_mobile.jpeg" media="(max-width: 767px)" />
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa3.jpeg" media="(min-width: 768px)" />
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa2.png" media="(min-width: 768px)" />
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa1.png" media="(min-width: 768px)" />
+    <link rel="preload" as="image" href="Imagenes/Hero_jordania_capa0.png" media="(min-width: 768px)" />
 
     <!-- CMS/Data Source Connection Scripts -->
     <script src="controlpanel/adapters/adapter-interface.js"></script>
@@ -172,10 +173,6 @@
                                 <img src="Imagenes/viaje_grupo.webp" alt="Viaje en grupo con Sueño Travel"
                                     class="w-full h-full object-cover object-center" loading="eager" />
                             </div>
-                            <div class="absolute -bottom-4 left-6 right-6 bg-white rounded-xl px-5 py-3 shadow-md border border-[#CBC2B9]/40 text-center">
-                                <p class="font-display-lg text-lg text-primary leading-tight">Sueño Travel</p>
-                                <p class="text-xs uppercase tracking-[0.15em] text-[#7F5621] font-semibold mt-0.5" data-i18n="jessica.role" data-i18n-ns="home">Chile · El Cairo</p>
-                            </div>
                         </div>
                     </div>
 
@@ -184,9 +181,6 @@
                         <span class="text-[#7F5621] text-xs sm:text-sm font-bold tracking-[0.2em] uppercase inline-block" data-i18n="jessica.label" data-i18n-ns="home">
                             Quiénes somos
                         </span>
-                        <h2 class="font-display-lg text-3xl md:text-4xl lg:text-[42px] text-primary leading-tight" data-i18n="jessica.title" data-i18n-ns="home">
-                            Nuestra experiencia, a tu alcance
-                        </h2>
                         <p class="text-[#32291F] text-base md:text-lg leading-relaxed max-w-2xl mx-auto md:mx-0" data-i18n="jessica.p1" data-i18n-ns="home">
                             Creamos Sueño Travel para compartir nuestra experiencia real en Egipto, Turquía y el Mediterráneo con viajeros —principalmente chilenos, aunque recibimos a personas de todo el mundo— que buscan vivir un viaje auténtico, bien cuidado y sin preocupaciones.
                         </p>

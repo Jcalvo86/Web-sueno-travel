@@ -783,17 +783,23 @@ export function initHeroSlider() {
     let currentIdx = 0;
     const slidesElements = container.querySelectorAll('.hero-slide');
 
-    // Precarga todas las capas del primer slide para que aparezcan juntas y sin parpadeo
+    // Precarga y decodifica todas las capas del primer slide para asegurar que estén listas para pintarse
     const preloadSlide = (slide) => {
         const srcs = isMobile && slide.mobileSrc
             ? [slide.mobileSrc]
             : (slide.layers || [{ src: slide.bg }]).map(l => l.src).filter(Boolean);
-        return Promise.all(srcs.map(src => new Promise((resolve) => {
+        return Promise.all(srcs.map(src => {
             const img = new Image();
-            img.onload = resolve;
-            img.onerror = resolve;
             img.src = src;
-        })));
+            if (typeof img.decode === 'function') {
+                return img.decode().catch(() => {});
+            }
+            return new Promise((resolve) => {
+                if (img.complete) return resolve();
+                img.onload = resolve;
+                img.onerror = resolve;
+            });
+        }));
     };
 
     const curtainStart = performance.now();
@@ -815,7 +821,7 @@ export function initHeroSlider() {
 
     const firstSlideEl = slidesElements[0];
     if (firstSlideEl && HERO_SLIDES[0]) {
-        const safetyTimer = setTimeout(hideCurtain, 3500);
+        const safetyTimer = setTimeout(hideCurtain, 10000);
         preloadSlide(HERO_SLIDES[0]).then(() => {
             clearTimeout(safetyTimer);
             firstSlideEl.classList.add('slide-active');
@@ -945,9 +951,8 @@ export function initHeroParallax() {
             const depth = parseFloat(layer.dataset.depth || '0.25');
             const scale = parseFloat(layer.dataset.scale || '1.02');
             const offsetY = parseFloat(layer.dataset.offsetY || '0');
-            const moveX = -currentX * depth * 70;
             const moveY = offsetY + (-currentY * depth * 45);
-            layer.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) scale(${scale})`;
+            layer.style.transform = `translate3d(0, ${moveY}px, 0) scale(${scale})`;
         });
 
         requestAnimationFrame(animate);
