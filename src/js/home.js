@@ -148,12 +148,12 @@ const HERO_SLIDES = [
         location_en: 'Petra, Jordan',
         subtitle: 'Recorre los cañones rosados de Petra y duerme bajo las estrellas de Wadi Rum en una experiencia pensada a tu ritmo.',
         subtitle_en: 'Explore the rose-red canyons of Petra and sleep beneath the stars of Wadi Rum on a journey crafted at your pace.',
-        mobileSrc: 'Imagenes/Hero_jordania_mobile.jpeg',
+        mobileSrc: 'Imagenes/Hero_jordania_mobile.webp',
         layers: [
-            { src: 'Imagenes/Hero_jordania_capa3.jpeg', depth: 0.38 },
-            { src: 'Imagenes/Hero_jordania_capa2.png', depth: 0.24 },
-            { src: 'Imagenes/Hero_jordania_capa1.png', depth: 0.10 },
-            { src: 'Imagenes/Hero_jordania_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+            { src: 'Imagenes/Hero_jordania_capa3.webp', depth: 0.38 },
+            { src: 'Imagenes/Hero_jordania_capa2.webp', depth: 0.24 },
+            { src: 'Imagenes/Hero_jordania_capa1.webp', depth: 0.10 },
+            { src: 'Imagenes/Hero_jordania_capa0.webp', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
         ]
     },
     {
@@ -162,12 +162,12 @@ const HERO_SLIDES = [
         location_en: 'Istanbul, Turkey',
         subtitle: 'Entre cúpulas otomanas en Estambul y amaneceres sobre Capadocia, vive el encuentro único entre Oriente y el Mediterráneo.',
         subtitle_en: 'Between Ottoman domes in Istanbul and sunrises over Cappadocia, experience the unique crossroads of East and Mediterranean.',
-        mobileSrc: 'Imagenes/Hero_turquia_mobile.jpeg',
+        mobileSrc: 'Imagenes/Hero_turquia_mobile.webp',
         layers: [
-            { src: 'Imagenes/Hero_Turquia_capa3.jpeg', depth: 0.38 },
-            { src: 'Imagenes/Hero_Turquia_capa2.png', depth: 0.24 },
-            { src: 'Imagenes/Hero_Turquia_capa1.png', depth: 0.10 },
-            { src: 'Imagenes/Hero_Turquia_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+            { src: 'Imagenes/Hero_Turquia_capa3.webp', depth: 0.38 },
+            { src: 'Imagenes/Hero_Turquia_capa2.webp', depth: 0.24 },
+            { src: 'Imagenes/Hero_Turquia_capa1.webp', depth: 0.10 },
+            { src: 'Imagenes/Hero_Turquia_capa0.webp', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
         ]
     },
     {
@@ -176,12 +176,12 @@ const HERO_SLIDES = [
         location_en: 'Giza, Egypt',
         subtitle: 'Camina entre pirámides milenarias, navega el Nilo en calma y descubre el legado de los faraones junto a guías expertos en español.',
         subtitle_en: 'Walk among ancient pyramids, cruise the calm Nile, and uncover the legacy of the pharaohs with expert Spanish-speaking guides.',
-        mobileSrc: 'Imagenes/Hero_egipto_mobile.jpeg',
+        mobileSrc: 'Imagenes/Hero_egipto_mobile.webp',
         layers: [
-            { src: 'Imagenes/Hero_Egipto_capa3.jpeg', depth: 0.38 },
-            { src: 'Imagenes/Hero_Egipto_capa2.png', depth: 0.24 },
-            { src: 'Imagenes/Hero_Egipto_capa1.png', depth: 0.10 },
-            { src: 'Imagenes/Hero_Egipto_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+            { src: 'Imagenes/Hero_Egipto_capa3.webp', depth: 0.38 },
+            { src: 'Imagenes/Hero_Egipto_capa2.webp', depth: 0.24 },
+            { src: 'Imagenes/Hero_Egipto_capa1.webp', depth: 0.10 },
+            { src: 'Imagenes/Hero_Egipto_capa0.webp', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
         ]
     },
     {
@@ -190,12 +190,12 @@ const HERO_SLIDES = [
         location_en: 'Marrakech, Morocco',
         subtitle: 'Piérdete en medinas históricas, cruza las dunas del Sáhara y descubre la magia de Marrakech, Fez y el desierto a tu ritmo.',
         subtitle_en: 'Get lost in historic medinas, cross the dunes of the Sahara, and discover the magic of Marrakech, Fez, and the desert at your pace.',
-        mobileSrc: 'Imagenes/Hero_marruecos_mobile.jpeg',
+        mobileSrc: 'Imagenes/Hero_marruecos_mobile.webp',
         layers: [
-            { src: 'Imagenes/Hero_Marruecos_capa3.jpeg', depth: 0.38 },
-            { src: 'Imagenes/Hero_Marruecos_capa2.png', depth: 0.24 },
-            { src: 'Imagenes/Hero_Marruecos_capa1.png', depth: 0.10 },
-            { src: 'Imagenes/Hero_Marruecos_capa0.png', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
+            { src: 'Imagenes/Hero_Marruecos_capa3.webp', depth: 0.38 },
+            { src: 'Imagenes/Hero_Marruecos_capa2.webp', depth: 0.24 },
+            { src: 'Imagenes/Hero_Marruecos_capa1.webp', depth: 0.10 },
+            { src: 'Imagenes/Hero_Marruecos_capa0.webp', depth: -0.20, scale: 1.12, offsetY: 60, front: true }
         ]
     }
     /*
